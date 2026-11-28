@@ -1,9 +1,8 @@
-# dfutil manifest for these dotfiles. It sits beside install.sh, which fleet
-# hosts still run; keep the two in step. The "dfutil" section of CLAUDE.md maps
-# one onto the other and lists what dfutil can't express yet.
+# dfutil manifest for these dotfiles. The "dfutil" section of CLAUDE.md
+# explains the layout and lists what dfutil can't express yet.
 #
-# Asset globs are anchored: they must match the whole asset name. The patterns
-# are the install.sh ones, so run `dfutil plan` to catch any that drift.
+# Asset globs are anchored: they must match the whole asset name. Run
+# `dfutil plan` after an upstream renames its assets.
 
 [settings]
 presets = ["base"]
@@ -12,8 +11,6 @@ palette = "mocha"
 build_requires = ["rustup"]
 
 # ── Packages ─────────────────────────────────────────────────────────────────
-# The `bin` package is left out on purpose. It is install.sh's own download
-# target, and dfutil keeps tools under its own directories.
 
 [packages.bash]
 description = "bash startup files"
@@ -88,10 +85,10 @@ init.zsh = "starship init zsh"
 init.bash = "starship init bash"
 init.nushell = "starship init nu"
 
-# TEMPORARY: the myah-mitchell fork, as in install.sh. The prefix pin tracks the
-# fork's ea-v0.46.7 prerelease builds. Revert to upstream by changing repo and
-# dropping the pin. The fork publishes only x86_64, so aarch64 fails at install
-# time, same as install.sh.
+# TEMPORARY: the myah-mitchell fork. The prefix pin tracks the fork's
+# ea-v0.46.7 prerelease builds. Revert to upstream by changing repo and
+# dropping the pin. The fork publishes only x86_64, so dfutil skips zellij on
+# aarch64 with a note, and .zshrc starts a plain shell there.
 [tools.zellij]
 description = "Terminal multiplexer (fork)"
 category = "zellij"
@@ -365,7 +362,7 @@ assets.linux-aarch64 = "jq-linux-arm64"
 [tools.tree-sitter-cli]
 description = "tree-sitter CLI"
 category = "dev"
-# Installed as tree-sitter-cli, matching install.sh.
+# Installed as tree-sitter-cli, the crate name.
 repo = "tree-sitter/tree-sitter"
 assets.linux-x86_64 = "tree-sitter-cli-linux-x64.zip"
 assets.linux-aarch64 = "tree-sitter-cli-linux-arm64.zip"
@@ -445,8 +442,8 @@ assets.any = "zjhints.wasm"
 links = { "share/zellij/plugins/zjhints.wasm" = "zjhints.wasm" }
 post_install = "sh scripts/zellij-seed-permissions.sh zjhints.wasm ReadApplicationState MessageAndLaunchOtherPlugins RunActionsAsUser ChangeApplicationState OpenTerminalsOrPlugins"
 
-# Ships in zjhints' releases. Installed but not loaded by any layout yet, and
-# install.sh has no permissions entry for it either.
+# Ships in zjhints' releases. Installed but not loaded by any layout yet, so it
+# has no permission seeding either.
 [tools.zjtabs]
 description = "Zellij tab bar (not loaded yet)"
 category = "zellij"

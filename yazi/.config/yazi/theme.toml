@@ -1,5 +1,5 @@
 # yazi theme: use catppuccin-mocha flavor
-# Flavor is installed by dfutil (scripts/yazi-packages.sh) or install.sh through `ya pkg`
+# Flavor is installed by dfutil (scripts/yazi-packages.sh) through `ya pkg`
 
 [flavor]
 dark  = "catppuccin-mocha"
