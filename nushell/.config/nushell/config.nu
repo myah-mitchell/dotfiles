@@ -176,7 +176,7 @@ $env.config = {
   # ── Environment Variables ───────────────────────────────────────────────────
 
   # No plugin settings block here. The cargo-only plugins from nu's earlier
-  # setup (nu_plugin_skim/dns/highlight) aren't installed by --nushell; add
+  # setup (nu_plugin_skim/dns/highlight) aren't installed by the nushell preset; add
   # one back under `plugins:` if that layer gets restored later.
 }
 
