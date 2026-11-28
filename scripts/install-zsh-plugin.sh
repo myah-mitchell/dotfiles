@@ -2,8 +2,9 @@
 # Install a zsh plugin from the source tarball at a pinned git tag.
 #
 # Usage: install-zsh-plugin.sh <name> <owner/repo> <tag>
-# Runs as a dfutil script tool. These repos publish tags but no GitHub
-# Releases, so dfutil's github kind cannot see them.
+# Runs as a dfutil script tool with `versions = "tags"`, which resolves the
+# tool's pin against the repo's git tags and passes the tag in as
+# $DFUTIL_VERSION. These repos publish no GitHub Releases to download.
 #
 # The plugin lands in $DFUTIL_TOOL_DIR/<name> and is linked at
 # <prefix>/share/zsh/plugins/<name>, which is where .zshrc sources it from.

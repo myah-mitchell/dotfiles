@@ -9,6 +9,7 @@
 presets = ["base"]
 shells = ["zsh"]
 palette = "mocha"
+build_requires = ["rustup"]
 
 # ── Packages ─────────────────────────────────────────────────────────────────
 # The `bin` package is left out on purpose. It is install.sh's own download
@@ -455,33 +456,39 @@ assets.any = "zjtabs.wasm"
 links = { "share/zellij/plugins/zjtabs.wasm" = "zjtabs.wasm" }
 
 # ── zsh plugins ──────────────────────────────────────────────────────────────
-# These repos publish tags but no GitHub Releases, so the github kind cannot see
-# them. Each is a repo-less script tool with the tag in its install command, so
-# a bump changes the recipe and triggers a reinstall. The plugin ends up at
-# <prefix>/share/zsh/plugins/<name>, the path .zshrc already sources.
+# These repos publish tags but no GitHub Releases, so each is a script tool
+# whose pin resolves against the repo's git tags (`versions = "tags"`). The
+# install script downloads the source tarball at $DFUTIL_VERSION, the resolved
+# tag, to <prefix>/share/zsh/plugins/<name>, the path .zshrc sources.
 
 [tools.zsh-autosuggestions]
 description = "Fish-style autosuggestions"
 category = "shell"
 kind = "script"
-install = "sh scripts/install-zsh-plugin.sh zsh-autosuggestions zsh-users/zsh-autosuggestions v0.7.1"
-version = "echo v0.7.1"
+repo = "zsh-users/zsh-autosuggestions"
+versions = "tags"
+pin = "v0.7.1"
+install = "sh scripts/install-zsh-plugin.sh zsh-autosuggestions zsh-users/zsh-autosuggestions \"$DFUTIL_VERSION\""
 uninstall = "rm -f \"$DFUTIL_PREFIX/share/zsh/plugins/zsh-autosuggestions\""
 
 [tools.zsh-syntax-highlighting]
 description = "Command-line syntax highlighting"
 category = "shell"
 kind = "script"
-install = "sh scripts/install-zsh-plugin.sh zsh-syntax-highlighting zsh-users/zsh-syntax-highlighting 0.8.0"
-version = "echo 0.8.0"
+repo = "zsh-users/zsh-syntax-highlighting"
+versions = "tags"
+pin = "0.8.0"
+install = "sh scripts/install-zsh-plugin.sh zsh-syntax-highlighting zsh-users/zsh-syntax-highlighting \"$DFUTIL_VERSION\""
 uninstall = "rm -f \"$DFUTIL_PREFIX/share/zsh/plugins/zsh-syntax-highlighting\""
 
 [tools.zsh-you-should-use]
 description = "Reminds you of aliases you have"
 category = "shell"
 kind = "script"
-install = "sh scripts/install-zsh-plugin.sh zsh-you-should-use MichaelAquilina/zsh-you-should-use 1.11.1"
-version = "echo 1.11.1"
+repo = "MichaelAquilina/zsh-you-should-use"
+versions = "tags"
+pin = "1.11.1"
+install = "sh scripts/install-zsh-plugin.sh zsh-you-should-use MichaelAquilina/zsh-you-should-use \"$DFUTIL_VERSION\""
 uninstall = "rm -f \"$DFUTIL_PREFIX/share/zsh/plugins/zsh-you-should-use\""
 
 # ── Themes ───────────────────────────────────────────────────────────────────
@@ -522,6 +529,8 @@ category = "claude"
 kind = "script"
 install = "curl -fsSL https://claude.ai/install.sh | bash"
 version = "claude --version | cut -d' ' -f1"
+# The native updater never deletes old versions, 300 to 350MB each.
+post_apply = "sh scripts/prune-claude-versions.sh"
 
 [tools.ccstatusline]
 description = "Claude Code status line"
@@ -584,9 +593,8 @@ install = "sh scripts/install-nushell-extras.sh"
 version = "echo mocha"
 
 # ── Building from source ─────────────────────────────────────────────────────
-# dfutil has no way to order the rustup bootstrap ahead of source builds, since
-# `requires` pulls its target into every selection. Run `dfutil apply` twice
-# on a host with no Rust toolchain, or install rustup first.
+# settings.build_requires selects rustup, and installs it first, only on a host
+# where something builds from source.
 [tools.rustup]
 description = "Rust toolchain bootstrap"
 category = "dev"
@@ -600,7 +608,6 @@ description = "Deletes stale Cargo target dirs, on a weekly timer"
 category = "dev"
 kind = "cargo"
 crate = "cargo-clean-all"
-requires = ["rustup"]
 post_install = "sh scripts/cargo-clean-all-timer.sh install"
 uninstall = "sh scripts/cargo-clean-all-timer.sh remove"
 
@@ -701,4 +708,4 @@ shells = ["nushell"]
 [presets.cargo]
 description = "Build Rust tools from source, and clean stale target dirs weekly"
 build = "source"
-tools = ["rustup", "cargo-clean-all"]
+tools = ["cargo-clean-all"]

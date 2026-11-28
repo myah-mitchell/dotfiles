@@ -186,6 +186,9 @@ case "$ROLE" in
   zsh-plugin)
     review_note="zsh plugin tag, picked as the highest version-sorted tag, not a published release. Check it really is the newest release before merging: the plugin loads in every new shell."
     ;;
+  tag)
+    review_note="Git tag, picked as the highest version-sorted tag, not a published release. Check it really is the newest release before merging."
+    ;;
   npm)
     review_note="npm-pinned CLI. See the comment on this tool in dfutil.toml and above install_${PACKAGE}() in install.sh for what to re-verify before merging."
     ;;
