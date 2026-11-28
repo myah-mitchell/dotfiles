@@ -1,13 +1,3 @@
-# Binary downloads (populated by install.sh, not committed)
-bin/.local/bin/*
-!bin/.local/bin/.gitkeep
-bin/.local/share/*
-!bin/.local/share/.gitkeep
-
-# Cargo metadata (written by cargo install --root bin/.local)
-bin/.local/.crates.toml
-bin/.local/.crates2.json
-
 # SSH keys and sockets (never commit)
 ssh/.ssh/id_*
 ssh/.ssh/*.pub

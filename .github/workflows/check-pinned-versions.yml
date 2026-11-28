@@ -3,11 +3,11 @@ name: Check pinned package versions
 # Tools in dfutil.toml with a floating pin (latest, a partial version, or a *
 # tag prefix) already resolve upstream at install time, so they need no bump
 # PR. This workflow covers the exact pins, which stay frozen until someone
-# edits them: `tag:` and exact-version pins on github and npm tools, and the
-# tags embedded in the zsh plugins' install commands. The plan job builds the
-# matrix from dfutil.toml, so a new exact pin is covered without editing this
-# file. Each bump also rewrites the matching pin in install.sh. Before merging,
-# see the "Pinned-version checks" section of CLAUDE.md.
+# edits them: `tag:` and exact-version pins on github and npm tools, and
+# exact tag pins on script tools that resolve against git tags, such as the zsh
+# plugins. The plan job builds the matrix from dfutil.toml, so a new exact pin
+# is covered without editing this file. Before merging, see the
+# "Pinned-version checks" section of CLAUDE.md.
 
 on:
   schedule:
