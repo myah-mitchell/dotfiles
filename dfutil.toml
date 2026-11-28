@@ -87,8 +87,10 @@ init.nushell = "starship init nu"
 
 # TEMPORARY: the myah-mitchell fork. The prefix pin tracks the fork's
 # ea-v0.46.7 prerelease builds. Revert to upstream by changing repo and
-# dropping the pin. The fork publishes only x86_64, so dfutil skips zellij on
-# aarch64 with a note, and .zshrc starts a plain shell there.
+# dropping the pin, and add back
+# assets.linux-aarch64 = "zellij-aarch64-unknown-linux-musl.tar.gz". The fork
+# publishes only x86_64, so dfutil skips zellij on aarch64 with a note, and
+# .zshrc starts a plain shell there.
 [tools.zellij]
 description = "Terminal multiplexer (fork)"
 category = "zellij"
@@ -96,7 +98,6 @@ repo = "myah-mitchell/zellij"
 crate = "zellij"
 pin = "fork-ea-v0.46.7-*"
 assets.linux-x86_64 = "zellij-x86_64-unknown-linux-musl.tar.gz"
-assets.linux-aarch64 = "zellij-aarch64-unknown-linux-musl.tar.gz"
 
 [tools.nu]
 description = "Nushell binary"
