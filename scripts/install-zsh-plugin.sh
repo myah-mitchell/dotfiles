@@ -24,4 +24,11 @@ tar -xzf "$tmp/src.tar.gz" -C "$tmp/src" --strip-components=1
 rm -rf "${DFUTIL_TOOL_DIR:?}/${name}"
 mkdir -p "$DFUTIL_TOOL_DIR" "$DFUTIL_PREFIX/share/zsh/plugins"
 mv "$tmp/src" "$DFUTIL_TOOL_DIR/$name"
-ln -sfn "$DFUTIL_TOOL_DIR/$name" "$DFUTIL_PREFIX/share/zsh/plugins/$name"
+
+# A real directory here is a plugin unpacked in place by hand or by another
+# installer. ln -sfn would create the link inside it, so remove it first.
+link="$DFUTIL_PREFIX/share/zsh/plugins/$name"
+if [ -d "$link" ] && [ ! -L "$link" ]; then
+  rm -rf "$link"
+fi
+ln -sfn "$DFUTIL_TOOL_DIR/$name" "$link"
