@@ -177,7 +177,10 @@ compdef _ln ln
 # in its integrated terminal, local or over Remote-SSH. It also runs a hidden
 # interactive shell to read the environment, marked with
 # VSCODE_RESOLVING_ENVIRONMENT, which must never start or attach to Zellij.
+# A host without zellij (no release asset for its platform, say) gets a plain
+# shell; without that check the `exit` below would close every new terminal.
 zellij_autostart() {
+  (( $+commands[zellij] )) || return
   if [[ -z "$ZELLIJ" && -z "$NVIM" && "$TERM" != "dumb" &&
     "$TERM_PROGRAM" != "vscode" && -z "$VSCODE_RESOLVING_ENVIRONMENT" ]]; then
     if [[ "$ZELLIJ_AUTO_ATTACH" == "true" ]]; then
