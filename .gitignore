@@ -1,3 +1,7 @@
+# Binaries the retired install.sh downloaded. Ignored until every checkout has
+# migrated to dfutil and deleted bin/ (see the README migration steps).
+/bin/
+
 # SSH keys and sockets (never commit)
 ssh/.ssh/id_*
 ssh/.ssh/*.pub
