@@ -205,6 +205,10 @@ source (if ($dfutil_init | path exists) { $dfutil_init })
 # In practice this usually no-ops: zsh is the default shell and already starts
 # Zellij before nu is ever launched manually, so $env.ZELLIJ is already set.
 def --env zellij_autostart [] {
+  # No zellij on this host (dfutil skips it where it has no build): stay in nu.
+  if (which zellij | is-empty) {
+    return
+  }
   if not ("ZELLIJ" in $env) and not ("NVIM" in $env) {
     if ($env.ZELLIJ_AUTO_ATTACH? == "true") {
       zellij attach --create --remember default
