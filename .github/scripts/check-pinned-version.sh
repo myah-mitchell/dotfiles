@@ -87,13 +87,13 @@ old_version=$(field version)
 notes_repo="$REPO"
 
 # Tags-only repos: the tags API has no "latest" the way /releases/latest
-# does, so take the highest clean vX.Y.Z-style tag, falling back to the
+# does, so take the highest clean vX.Y.Z tag (the only shape pinned-tools.py treats as an exact pin), falling back to the
 # highest tag of any shape. `sort -V` alone ranks a suffixed pre-release tag
 # such as 0.8.0-alpha1-pre-redrawhook above the plain 0.8.0 it predates.
 latest_github_tag() {
   local tags clean
   tags=$(api_curl "https://api.github.com/repos/$1/tags?per_page=100" | jq -r '.[].name') || return 1
-  clean=$(grep -E '^v?[0-9]+(\.[0-9]+){1,2}$' <<< "$tags" | sort -V | tail -1) || true
+  clean=$(grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' <<< "$tags" | sort -V | tail -1) || true
   if [[ -n "$clean" ]]; then
     echo "$clean"
   else
