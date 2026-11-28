@@ -140,7 +140,7 @@ A host that ran `install.sh` switches to dfutil in place. dfutil refuses to over
    rm -r "$boot"
    ```
 
-   Links into the repo are replaced without `.bak` backups: the tool links in `~/.local/bin` that point into `~/dotfiles/bin/.local/bin`, and every config link. The zsh plugin directories are replaced too. If `dfutil apply` stops on a path, it names the path; remove it if `install.sh` created it, and run `dfutil apply` again.
+   Links into the repo are replaced without `.bak` backups: the tool links in `~/.local/bin` that point into `~/dotfiles/bin/.local/bin`, and every config link. The zsh plugin directories are replaced too. Links into a different checkout, such as an older clone at another path, aren't recognized. If `dfutil apply` stops on a path, it names the path; remove it if `install.sh` created it, and run `dfutil apply` again.
 
 7. Remove the state `install.sh` left behind: the downloaded tools in `~/dotfiles/bin` (untracked in git), the version records, the per-tool init scripts for zsh and Nushell, the git filter config, and the run log.
 
