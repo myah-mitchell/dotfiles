@@ -420,7 +420,7 @@ Two things must not be removed: the catppuccin theme and the Ctrl+hjkl Zellij na
 
 The `claude` tool, in the `claude` preset, installs it with the official native installer from claude.ai. The installer manages its own launcher at `~/.local/bin/claude`, a symlink into `~/.local/share/claude/versions/<version>`, and updates itself in the background, so the tool has no `pin` and its `version` command runs `claude --version`.
 
-The native updater puts each version in `~/.local/share/claude/versions/<version>` (300 to 350MB each) and never deletes old ones. The tool's `post_apply` runs `scripts/prune-claude-versions.sh` on every apply, which resolves the launcher and deletes every other entry in `versions/`. It does nothing unless the launcher points into that directory, so an unexpected layout can't delete the version in use, and it only runs on hosts where the `claude` tool is selected.
+The native updater puts each version in `~/.local/share/claude/versions/<version>` (300 to 350MB each) and never deletes old ones. The tool's `post_apply` runs `scripts/prune-claude-versions.sh` on every apply, which resolves the launcher and deletes every other entry in `versions/`, except one a running process was started from (a long-lived session re-executes its own binary) or one changed in the last day (a download the updater may not have switched to yet). It does nothing unless the launcher points into that directory, so an unexpected layout can't delete the version in use, and it only runs on hosts where the `claude` tool is selected.
 
 ### The `claude` package
 
