@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Checks one pinned tool from dfutil.toml against upstream and, if it's behind,
-# rewrites the pin in dfutil.toml and the matching pin in install.sh, so the
-# two can't drift while both are in use. For ccstatusline it also syncs the
-# mirrored installedVersion in its settings.json. NAME is the dfutil tool
+# rewrites its pin in dfutil.toml. For ccstatusline it also syncs the mirrored
+# installedVersion in its settings.json. NAME is the dfutil tool
 # name; pinned-tools.py supplies the kind, repo, and current version.
 #
 # Values fetched from upstream (release tags, npm versions) are treated as
@@ -17,7 +16,6 @@ set -euo pipefail
 
 : "${NAME:?}"
 CONFIG="dfutil.toml"
-INSTALL_SH="install.sh"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 api_curl() {
@@ -89,13 +87,13 @@ old_version=$(field version)
 notes_repo="$REPO"
 
 # Tags-only repos: the tags API has no "latest" the way /releases/latest
-# does, so take the highest clean vX.Y.Z-style tag, falling back to the
+# does, so take the highest clean vX.Y.Z tag (the only shape pinned-tools.py treats as an exact pin), falling back to the
 # highest tag of any shape. `sort -V` alone ranks a suffixed pre-release tag
 # such as 0.8.0-alpha1-pre-redrawhook above the plain 0.8.0 it predates.
 latest_github_tag() {
   local tags clean
   tags=$(api_curl "https://api.github.com/repos/$1/tags?per_page=100" | jq -r '.[].name') || return 1
-  clean=$(grep -E '^v?[0-9]+(\.[0-9]+){1,2}$' <<< "$tags" | sort -V | tail -1) || true
+  clean=$(grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' <<< "$tags" | sort -V | tail -1) || true
   if [[ -n "$clean" ]]; then
     echo "$clean"
   else
@@ -134,7 +132,6 @@ if [[ ! "$new_version" =~ ^[A-Za-z0-9._-]+$ ]]; then
   exit 1
 fi
 
-install_sh_note=""
 if [[ "$old_version" != "$new_version" ]]; then
   # dfutil.toml: only the pin, install, and version lines of [tools.<NAME>].
   # A version is replaced only as a whole token, so 1.1 can't match in 1.11.
@@ -144,53 +141,25 @@ if [[ "$old_version" != "$new_version" ]]; then
     s/(?<![A-Za-z0-9._-])\Q$old\E(?![A-Za-z0-9._-])/$new/g
       if $in && /^\s*(?:pin|install|version)\s*=/;
   ' "$CONFIG"
-
-  # install.sh keeps its own copy of the pin until the fleet hosts move to
-  # dfutil. A github pin is a quoted "<dest>|<repo>|<tag>" row in
-  # ZELLIJ_PLUGINS, ZSH_PLUGINS, or TOOL_PINS, where a Zellij plugin's dest
-  # carries .wasm. The opening quote keeps it from matching inside a
-  # CORE_TOOLS row. A * prefix row is left alone. An npm pin is
-  # <PACKAGE>_PINNED_VERSION="...".
-  install_old=$(NAME_ENV="$NAME" REPO_ENV="$REPO" PACKAGE_ENV="$PACKAGE" perl -ne '
-    my ($name, $repo, $package) = @ENV{qw(NAME_ENV REPO_ENV PACKAGE_ENV)};
-    if ($package ne "") {
-      (my $var = uc $package) =~ tr/-/_/;
-      print $1 if /^\Q${var}\E_PINNED_VERSION="([^"]+)"/;
-    } else {
-      print $2 if /"\Q$name\E(\.wasm)?\|\Q$repo\E\|([^"*]+)"/;
-    }
-  ' "$INSTALL_SH")
-  if [[ -n "$install_old" ]]; then
-    NAME_ENV="$NAME" REPO_ENV="$REPO" PACKAGE_ENV="$PACKAGE" NEW_ENV="$new_version" perl -pi -e '
-      BEGIN { ($name, $repo, $package, $new) = @ENV{qw(NAME_ENV REPO_ENV PACKAGE_ENV NEW_ENV)} }
-      if ($package ne "") {
-        (my $var = uc $package) =~ tr/-/_/;
-        s/^(\Q${var}\E_PINNED_VERSION=")[^"]+(")/$1$new$2/;
-      } else {
-        s/("\Q$name\E(?:\.wasm)?\|\Q$repo\E\|)[^"*]+(")/$1$new$2/;
-      }
-    ' "$INSTALL_SH"
-    install_sh_note=" Also bumped the matching pin in install.sh (was ${install_old})."
-  else
-    install_sh_note=" install.sh has no matching exact pin, so only dfutil.toml changed."
-  fi
 fi
 
 case "$ROLE" in
   zellij-plugin)
-    review_note="Zellij plugin release. Re-check the plugin's request_permission() call against the scope list in this tool's post_install in dfutil.toml, and against ZELLIJ_PLUGIN_PERMISSIONS in install.sh. If the new release requests new scopes, update both."
+    review_note="Zellij plugin release. Re-check the plugin's request_permission() call against the scope list in this tool's post_install in dfutil.toml. If the new release requests new scopes, add them there."
     ;;
   tool)
-    review_note="Pinned release. Check the new release still publishes an asset matching each of the tool's assets globs in dfutil.toml and its CORE_TOOLS/CLI_TOOLS rows in install.sh."
+    review_note="Pinned release. Check the new release still publishes an asset matching each of the tool's assets globs in dfutil.toml."
     ;;
   zsh-plugin)
     review_note="zsh plugin tag, picked as the highest version-sorted tag, not a published release. Check it really is the newest release before merging: the plugin loads in every new shell."
     ;;
+  tag)
+    review_note="Git tag, picked as the highest version-sorted tag, not a published release. Check it really is the newest release before merging."
+    ;;
   npm)
-    review_note="npm-pinned CLI. See the comment on this tool in dfutil.toml and above install_${PACKAGE}() in install.sh for what to re-verify before merging."
+    review_note="npm-pinned CLI. See the comment on this tool in dfutil.toml for what to re-verify before merging."
     ;;
 esac
-review_note="${review_note}${install_sh_note}"
 
 if [[ "$PACKAGE" == "ccstatusline" && "$old_version" != "$new_version" ]]; then
   settings_json="ccstatusline/.config/ccstatusline/settings.json"

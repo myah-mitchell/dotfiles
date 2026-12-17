@@ -1,7 +1,7 @@
 # config.nu: Nushell shell configuration
 # Sourced after env.nu on every interactive session.
 #
-# nu is an optional secondary shell here (dfutil's nushell preset, or install.sh --nushell).
+# nu is an optional secondary shell here (dfutil's nushell preset).
 # zsh is the default shell zellij and bash hand off to; launch nu manually
 # with `nu` whenever you want it.
 
@@ -176,7 +176,7 @@ $env.config = {
   # ── Environment Variables ───────────────────────────────────────────────────
 
   # No plugin settings block here. The cargo-only plugins from nu's earlier
-  # setup (nu_plugin_skim/dns/highlight) aren't installed by --nushell; add
+  # setup (nu_plugin_skim/dns/highlight) aren't installed by the nushell preset; add
   # one back under `plugins:` if that layer gets restored later.
 }
 
@@ -192,21 +192,11 @@ source ~/.config/nushell/themes/catppuccin_mocha.nu
 
 # ── Tool integrations ─────────────────────────────────────────────────────────
 
-# dfutil writes one script that sources every tool's init; install.sh writes
-# one per tool. `source` resolves its path at parse time and errors on a
-# missing file, so each path is a const that's null when the file isn't there
-# (or when dfutil's script covers it), and `source null` does nothing.
+# dfutil writes one script that sources every tool's init. `source` resolves
+# its path at parse time and errors on a missing file, so the path is a const
+# that's null when the file isn't there, and `source null` does nothing.
 const dfutil_init = ("~/.local/share/dfutil/init/init.nu" | path expand)
-const use_dfutil = ($dfutil_init | path exists)
-const zoxide_init = ("~/.local/share/zoxide/init.nu" | path expand)
-const atuin_init = ("~/.local/share/atuin/init.nu" | path expand)
-const starship_init = ("~/.cache/starship/init.nu" | path expand)
-const carapace_init = ("~/.cache/carapace/init.nu" | path expand)
-source (if $use_dfutil { $dfutil_init })
-source (if not $use_dfutil and ($zoxide_init | path exists) { $zoxide_init })
-source (if not $use_dfutil and ($atuin_init | path exists) { $atuin_init })
-source (if not $use_dfutil and ($starship_init | path exists) { $starship_init })
-source (if not $use_dfutil and ($carapace_init | path exists) { $carapace_init })
+source (if ($dfutil_init | path exists) { $dfutil_init })
 
 # ── Zellij auto-start ─────────────────────────────────────────────────────────
 # Only start Zellij if we're not already inside it and it's an interactive session.
@@ -215,6 +205,10 @@ source (if not $use_dfutil and ($carapace_init | path exists) { $carapace_init }
 # In practice this usually no-ops: zsh is the default shell and already starts
 # Zellij before nu is ever launched manually, so $env.ZELLIJ is already set.
 def --env zellij_autostart [] {
+  # No zellij on this host (dfutil skips it where it has no build): stay in nu.
+  if (which zellij | is-empty) {
+    return
+  }
   if not ("ZELLIJ" in $env) and not ("NVIM" in $env) {
     if ($env.ZELLIJ_AUTO_ATTACH? == "true") {
       zellij attach --create --remember default
