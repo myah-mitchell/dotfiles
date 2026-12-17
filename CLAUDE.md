@@ -563,6 +563,17 @@ Known gaps:
 - A pane started with plain `command claude`, or before the wrapper existed, saves as plain `claude` and resurrects as a new session.
 - The wrapper's subcommand list mirrors `claude --help`. A new subcommand missing from it gets `--session-id` prepended and may fail; add it to the first `case` in the wrapper.
 
+### Work journal
+
+The `journal-entry` skill writes one Markdown file per day to `~/.local/.claude/journal/<year>/<month>/<day>.md`, with a `##` section for each project worked on in Claude Code that day. `current/journal-entry` there is a symlink to the newest entry, and `current/project-<name>` to the newest entry with a section for that project. The journal lives outside every repo and is never committed.
+
+The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal.py` does the two parts that must be exact:
+
+- `gather` reads the day's sessions from the transcripts in `~/.claude/projects/` and groups them by project. A project is the main repo's directory name, so worktrees and subdirectories fold together, and sessions outside a git repo become `misc`. It depends on the transcript record fields `type`, `timestamp`, `cwd`, `gitBranch`, `isSidechain`, and `message.content`, which Claude Code doesn't document as stable. If a Claude Code update leaves the digest empty, check those first.
+- `link` takes project names from the entry's `##` headings, which is why an entry can have no other `##` headings. It never moves a link to an older entry, so writing a missed day is safe.
+
+`tests/test_journal.py` covers both; run it with `python3 -m unittest discover tests`. No CI job runs it.
+
 ### Multi-account switching
 
 `realiti4/claude-swap` (PyPI, CLI `cswap` or `claude-swap`) lets several Claude accounts share one machine and rotates between them, manually or automatically, before a rate limit hits. It isn't in `PACKAGES`: it owns its own config and credential storage (the OS keychain where available, otherwise `0600` files mirroring Claude Code's layout).
