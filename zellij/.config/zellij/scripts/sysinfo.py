@@ -22,10 +22,12 @@ MDI glyphs over the next character otherwise.
   kept alongside as a swappable alternative). The icon shows the charge level,
   or a charging bolt when plugged in; the segment is hidden entirely on
   devices without a battery. On WSL that read shells out to powershell.exe
-  (~3 s), which is exactly what the cache absorbs.
+  (~3 s), which is exactly what the cache absorbs. A hung call is killed
+  after battery.WSL_TIMEOUT seconds and counts as a read failure.
 - The rendered line is cached in ~/.cache/zellij-sysinfo.json for CACHE_TTL
   seconds, deduping the work across zjstatus instances (one per open tab). On
-  any read failure the last good line is served.
+  any read failure the last good line is served. Only one process refreshes
+  at a time (battery.refresh_lock); concurrent polls get the cached line.
 """
 
 import json
@@ -36,7 +38,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the stowed scripts dir
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from battery import get_battery_state
+from battery import get_battery_state, refresh_lock
 
 CACHE_FILE = Path.home() / ".cache" / "zellij-sysinfo.json"
 CACHE_TTL = 60
@@ -119,6 +121,15 @@ def main():
         print(cache["line"])
         return
 
+    with refresh_lock(CACHE_FILE) as owner:
+        if not owner:
+            # Another poll is already refreshing; show the last good line.
+            print(cache.get("line", FALLBACK))
+            return
+        refresh(cache)
+
+
+def refresh(cache):
     try:
         cpu, counters = cpu_percent(cache.get("cpu"))
         parts = [

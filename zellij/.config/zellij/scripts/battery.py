@@ -21,11 +21,16 @@ alone conveys both charge level and direction:
   fetched via powershell.exe (Win32_Battery over CIM) and cached for
   CACHE_TTL seconds to hide that ~seconds-scale interop cost from every
   zjstatus instance polling this script.
+- The powershell.exe call is killed after WSL_TIMEOUT seconds, and only one
+  refresh runs at a time (refresh_lock): a hung CIM query used to leave one
+  stuck powershell.exe per poll per tab, piling up by the hundreds.
 - On any read failure, the last cached line is reused (falling back to a
   full, non-discharging heart row if there's no cache yet), so the bar never
   shows an error state.
 """
 
+import contextlib
+import fcntl
 import glob
 import json
 import subprocess
@@ -37,6 +42,7 @@ from pathlib import Path
 MAX_HEARTS = 5
 CACHE_FILE = Path.home() / ".cache" / "zellij-battery.json"
 CACHE_TTL = 60  # dedupes the slow powershell.exe interop across zjstatus instances
+WSL_TIMEOUT = 10  # seconds; a normal read takes ~3 s
 
 
 def render_hearts(pct, max_hearts, discharging):
@@ -81,7 +87,9 @@ def is_wsl():
 def get_wsl_battery_state():
     """WSL doesn't expose the host battery under /sys/class/power_supply, so ask
     Windows for it via powershell.exe interop (Win32_Battery over CIM).
-    Returns None when the host has no battery (or the interop fails)."""
+    Returns None when the host has no battery (or the interop fails). Raises
+    subprocess.TimeoutExpired when the call hangs, so callers keep their last
+    good reading instead of caching a missing battery."""
     try:
         shout = subprocess.check_output(
             [
@@ -89,6 +97,7 @@ def get_wsl_battery_state():
                 "Get-CimInstance -ClassName Win32_Battery | ConvertTo-Json -Compress",
             ],
             stderr=subprocess.DEVNULL,
+            timeout=WSL_TIMEOUT,
         )
     except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         return None
@@ -137,6 +146,27 @@ def get_battery_state():
     return pct, discharging
 
 
+@contextlib.contextmanager
+def refresh_lock(cache_file):
+    """Yields True if this process may refresh cache_file, False if another
+    process already is. The lock is a non-blocking flock on a sibling .lock
+    file, released when the block exits or the process dies."""
+    lock_path = cache_file.with_name(cache_file.name + ".lock")
+    try:
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        fd = open(lock_path, "w")
+    except OSError:
+        yield True  # can't lock: refresh anyway, as before the lock existed
+        return
+    with fd:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            yield False
+            return
+        yield True
+
+
 def load_cache():
     try:
         return json.loads(CACHE_FILE.read_text())
@@ -163,17 +193,22 @@ def main():
         print(cache["line"])
         return
 
-    try:
-        # No battery renders as full hearts: Link at full health on wall power.
-        pct, discharging = get_battery_state() or (1.0, False)
-        line = render_hearts(pct, MAX_HEARTS, discharging)
-    except Exception:
-        # Keep showing the last good reading; retry on the next poll.
-        line = cache.get("line") or render_hearts(1.0, MAX_HEARTS, False)
-        print(line)
-        return
+    fallback = cache.get("line") or render_hearts(1.0, MAX_HEARTS, False)
+    with refresh_lock(CACHE_FILE) as owner:
+        if not owner:
+            # Another poll is already refreshing; show the last reading.
+            print(fallback)
+            return
+        try:
+            # No battery renders as full hearts: Link at full health on wall power.
+            pct, discharging = get_battery_state() or (1.0, False)
+            line = render_hearts(pct, MAX_HEARTS, discharging)
+        except Exception:
+            # Keep showing the last good reading; retry on the next poll.
+            print(fallback)
+            return
 
-    save_cache({"ts": time.time(), "line": line})
+        save_cache({"ts": time.time(), "line": line})
     print(line)
 
 if __name__ == '__main__':
