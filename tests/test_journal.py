@@ -71,7 +71,7 @@ class JournalTestCase(unittest.TestCase):
         return entry
 
     def current_link(self, name):
-        return os.readlink(self.home / ".local/.claude/journal/current" / name)
+        return os.readlink(self.home / ".local/journal/current" / name)
 
 
 class GatherTest(JournalTestCase):
@@ -260,7 +260,7 @@ class LinkTest(JournalTestCase):
 
         journal.link(DAY)
 
-        current = self.home / ".local/.claude/journal/current"
+        current = self.home / ".local/journal/current"
         self.assertEqual(sorted(path.name for path in current.iterdir()), ["journal-entry", "project-alpha", "project-misc"])
         self.assertEqual(self.current_link("project-alpha"), "../2026/03/10.md")
         self.assertTrue((current / "journal-entry").resolve().samefile(journal.entry_path(DAY)))
@@ -290,7 +290,7 @@ class LinkTest(JournalTestCase):
         self.assertEqual(self.current_link("project-beta"), "../2026/03/11.md")
 
     def test_a_dangling_newer_link_is_replaced(self):
-        current = self.home / ".local/.claude/journal/current"
+        current = self.home / ".local/journal/current"
         current.mkdir(parents=True)
         (current / "journal-entry").symlink_to("../2026/12/31.md")
         self.write_entry(DAY, "## alpha\n")
@@ -305,10 +305,10 @@ class LinkTest(JournalTestCase):
         with self.assertRaises(SystemExit):
             journal.link(DAY)
 
-        self.assertFalse((self.home / ".local/.claude/journal/current").exists())
+        self.assertFalse((self.home / ".local/journal/current").exists())
 
     def test_a_real_file_in_current_is_not_replaced(self):
-        current = self.home / ".local/.claude/journal/current"
+        current = self.home / ".local/journal/current"
         current.mkdir(parents=True)
         (current / "journal-entry").write_text("mine")
         self.write_entry(DAY, "## alpha\n")

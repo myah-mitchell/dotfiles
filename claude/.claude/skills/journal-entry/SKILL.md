@@ -1,6 +1,6 @@
 ---
 name: journal-entry
-description: Write the day's work journal. Reviews all Claude Code work across every project on this machine for one day, writes or updates the entry at ~/.local/.claude/journal/<year>/<month>/<day>.md with one heading per project, and repoints the symlinks in ~/.local/.claude/journal/current/ (journal-entry, plus project-<name> for each project in the entry). Trigger on "/journal-entry", "write today's journal", "journal entry", "log today's work", "write up what we did today", or similar. Takes an optional date (YYYY-MM-DD, "today", "yesterday") to write a missed day. Only run it on an explicit request.
+description: Write the day's work journal. Reviews all Claude Code work across every project on this machine for one day, writes or updates the entry at ~/.local/journal/<year>/<month>/<day>.md with one heading per project, and repoints the symlinks in ~/.local/journal/current/ (journal-entry, plus project-<name> for each project in the entry). Trigger on "/journal-entry", "write today's journal", "journal entry", "log today's work", "write up what we did today", or similar. Takes an optional date (YYYY-MM-DD, "today", "yesterday") to write a missed day. Only run it on an explicit request.
 ---
 
 # /journal-entry: Daily work journal
@@ -10,7 +10,7 @@ description: Write the day's work journal. Reviews all Claude Code work across e
 One Markdown file per day, recording what was worked on in every project, so that days or weeks later a single file says where things stood. The reader is the user, coming back cold: they remember the project, not the detail.
 
 ```text
-~/.local/.claude/journal/
+~/.local/journal/
   2026/12/17.md               one entry per day
   current/journal-entry       symlink to the newest entry
   current/project-<name>      symlink to the newest entry with a "## <name>" section
@@ -117,5 +117,4 @@ Tell the user the entry's path, whether it was created or merged, the projects i
 
 - Only Claude Code sessions are discovered. Commits in a repo with no session that day don't appear.
 - The date is the local calendar day. Work that runs past midnight is split across two entries.
-- The journal shares `~/.local/.claude/` with the `/start-task` session docs, which are keyed by repo name, so a repo named `journal` would collide with it.
 - The journal stays on this machine. Nothing in it is committed or synced.

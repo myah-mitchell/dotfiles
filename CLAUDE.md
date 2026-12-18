@@ -565,7 +565,7 @@ Known gaps:
 
 ### Work journal
 
-The `journal-entry` skill writes one Markdown file per day to `~/.local/.claude/journal/<year>/<month>/<day>.md`, with a `##` section for each project worked on in Claude Code that day. `current/journal-entry` there is a symlink to the newest entry, and `current/project-<name>` to the newest entry with a section for that project. The journal lives outside every repo and is never committed.
+The `journal-entry` skill writes one Markdown file per day to `~/.local/journal/<year>/<month>/<day>.md`, with a `##` section for each project worked on in Claude Code that day. `current/journal-entry` there is a symlink to the newest entry, and `current/project-<name>` to the newest entry with a section for that project. The journal lives outside every repo and is never committed.
 
 The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal.py` does the two parts that must be exact:
 

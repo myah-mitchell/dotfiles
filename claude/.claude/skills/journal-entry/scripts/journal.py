@@ -3,7 +3,7 @@
 """Deterministic half of the journal-entry skill.
 
 The skill (../SKILL.md) writes a daily work journal under
-~/.local/.claude/journal/. The model does the summarizing; this script does
+~/.local/journal/. The model does the summarizing; this script does
 the two parts that have to be exact:
 
   journal.py gather [DATE] [--project NAME]
@@ -16,7 +16,7 @@ the two parts that have to be exact:
 
   journal.py link DATE
       Read the `## <project>` headings of that day's entry and point the
-      symlinks in ~/.local/.claude/journal/current/ at it: `journal-entry`,
+      symlinks in ~/.local/journal/current/ at it: `journal-entry`,
       plus `project-<name>` for each heading. A link that already points at a
       newer entry is left alone, so backfilling an old day never moves a link
       backwards.
@@ -63,7 +63,7 @@ def session_docs_directory():
 
 
 def journal_directory():
-    return session_docs_directory() / "journal"
+    return Path.home() / ".local" / "journal"
 
 
 def entry_path(day):
@@ -298,7 +298,7 @@ def session_docs_on_day(repository, branches, start, end):
     files have usually been modified again since.
     """
     project_directory = session_docs_directory() / repository.name
-    if repository.name == "journal" or not project_directory.is_dir():
+    if not project_directory.is_dir():
         return []
     folders = {}
     for directory, _, file_names in os.walk(project_directory):
