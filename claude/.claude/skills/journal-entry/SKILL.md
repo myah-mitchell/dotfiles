@@ -33,7 +33,7 @@ Read the file. It holds:
 | `entry_path`, `entry_exists` | Where the entry goes, and whether the day already has one |
 | `projects[].name` | The project name: the main repo's directory name, or `misc` for sessions outside a git repo. Two repos with the same directory name get their parent directory prefixed |
 | `projects[].sessions[]` | Each Claude Code session active that day: title, working directory, branch, first and last activity (local time), the user's prompts, and the last assistant reply of the day. A session that moved between repos appears once under each |
-| `projects[].commits[]` | Commits made that day on local branches, with their author. `ref` is one branch that contains the commit, which isn't always the branch it was made on |
+| `projects[].commits[]` | Commits created that day on local branches, with their author. A commit rebased that day counts, even if it was first written earlier. `ref` is one branch that contains the commit, which isn't always the branch it was made on |
 | `projects[].session_docs[]` | `/start-task` session docs folders with files modified that day, or named after a branch a session was on |
 
 Commits by other authors arrive when a branch is pulled. Journal the user's own work, and mention pulled commits only when a session dealt with them.
@@ -78,8 +78,10 @@ One line per non-repo session: what was asked and what came of it.
 
 Rules the symlink step depends on:
 
-- Every `##` heading is exactly a project name from the digest, nothing else. No other `##` headings anywhere in the file; use `###` inside a section if one needs structure.
-- One section per project, in the digest's order.
+- Every `##` heading is a bare project name, nothing else: letters, digits, `.`, `_`, and `-`. No other `##` headings anywhere in the file; use `###` inside a section if one needs structure.
+- One section per project, in alphabetical order.
+
+The digest files a session under the repo it was started in, which isn't always the repo it worked on. When a session's work was plainly in another repo, put it under that repo's directory name, and say in the section where the session ran. A `misc` session that turns out to be work on a known project moves the same way.
 
 What makes a section useful:
 

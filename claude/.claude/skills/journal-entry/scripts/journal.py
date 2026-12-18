@@ -278,7 +278,8 @@ def commits_on_day(repository, start, end):
         f"--since={start.isoformat()}",
         f"--until={end.isoformat()}",
         "--date=format-local:%H:%M",
-        "--format=%h%x09%ad%x09%an%x09%S%x09%s",
+        # Committer date, to match what --since and --until select on.
+        "--format=%h%x09%cd%x09%an%x09%S%x09%s",
     )
     commits = []
     for line in (log or "").splitlines():
