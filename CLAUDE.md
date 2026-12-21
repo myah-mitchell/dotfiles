@@ -194,11 +194,12 @@ Keep `host.toml`'s `repo` absolute or `~`-relative. dfutil 0.0.1 accepts a relat
 
 | Preset | `install.sh` flag | Adds |
 | --- | --- | --- |
-| `base` | none | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell` |
+| `base` | none | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell` and `pacman` |
 | `claude` | `--claude` | `claude`, `node`, `ccstatusline`, `claude-swap` |
 | `full` | `--full` | `claude`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
 | `windows` | `--windows` | `windows-setup`, which only runs under WSL2 |
 | `nushell` | `--nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
+| `arch` | none | The `pacman` package, for `~/.config/pacman/makepkg.conf`. `install.sh` has no equivalent because fleet hosts don't run Arch |
 | `cargo` | `--cargo` | `build = "source"`, `rustup`, and `cargo-clean-all` with its weekly timer |
 
 `full` lists `windows-setup` directly instead of extending `windows`, because `--full` implies `--windows` and the tool's `when = { wsl = true }` makes it a no-op elsewhere.

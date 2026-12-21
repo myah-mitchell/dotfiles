@@ -65,6 +65,9 @@ description = "ccstatusline layout"
 [packages.nushell]
 description = "Nushell config"
 
+[packages.pacman]
+description = "makepkg overrides for Arch hosts"
+
 # ── Core tools ───────────────────────────────────────────────────────────────
 # dfutil manages its own binary, so `dfutil update` keeps it current. It can't
 # link over a real file, so bootstrap from a copy outside ~/.local/bin (see
@@ -697,6 +700,10 @@ description = "Nushell as a secondary shell"
 tools = ["nu", "nushell-extras"]
 packages = ["nushell"]
 shells = ["nushell"]
+
+[presets.arch]
+description = "Arch Linux hosts: makepkg settings"
+packages = ["pacman"]
 
 [presets.cargo]
 description = "Build Rust tools from source, and clean stale target dirs weekly"
