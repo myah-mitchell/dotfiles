@@ -62,6 +62,9 @@ description = "Claude Code settings, hooks, skills, global CLAUDE.md"
 [packages.ccstatusline]
 description = "ccstatusline layout"
 
+[packages.vscode]
+description = "Visual Studio Code user settings"
+
 [packages.nushell]
 description = "Nushell config"
 
@@ -676,6 +679,7 @@ packages = [
   "alacritty",
   "claude",
   "ccstatusline",
+  "vscode",
 ]
 
 [presets.claude]

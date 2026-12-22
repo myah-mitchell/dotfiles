@@ -292,7 +292,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. `install.sh` exits with a
 
 ### Linker behavior
 
-- `PACKAGES` in `install.sh` lists the package directories: `bin bash zsh starship zellij nvim git ripgrep bat yazi atuin lazygit tealdeer ssh alacritty claude ccstatusline`, plus `nushell` under `--nushell`. A new package means adding its directory name here.
+- `PACKAGES` in `install.sh` lists the package directories: `bin bash zsh starship zellij nvim git ripgrep bat yazi atuin lazygit tealdeer ssh alacritty claude ccstatusline vscode`, plus `nushell` under `--nushell`. A new package means adding its directory name here.
 - A package can hold a `.linkignore` (one glob per line, `#` comments) listing files not to link. `yazi/.linkignore` excludes `.config/yazi/flavors/*` and `.config/yazi/plugins/*`, which `ya pkg` manages at runtime.
 - If `link_package` finds a real file (not a symlink) at a target path, it backs it up to `<target>.bak.<timestamp>` before linking. It skips, with a warning, a target that's the repo file itself because a parent directory is a symlink into the repo (a leftover GNU stow folded link, say).
 - `remove_package` (`--remove`) only deletes symlinks that resolve to the repo's file, so a user's own symlink at the same path stays.
