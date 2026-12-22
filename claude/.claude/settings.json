@@ -1,5 +1,10 @@
 {
   "cleanupPeriodDays": 360,
+  "env": {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "include.path",
+    "GIT_CONFIG_VALUE_0": "~/.config/git/machine.gitconfig"
+  },
   "disableClaudeAiConnectors": true,
   "attribution": {
     "commit": "",

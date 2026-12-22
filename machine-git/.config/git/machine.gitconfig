@@ -1,0 +1,30 @@
+# Loaded only in Claude Code sessions, through GIT_CONFIG_* in Claude's
+# settings.json env, and deployed only by the machine-git preset. The key and
+# allowed-signers file it names are made per machine by
+# scripts/machine-signing-key.sh, and the token by `gh auth login`.
+
+# Sign every commit and tag with this machine's key, so GitHub shows which
+# commits came from Claude on this machine.
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/machine-allowed-signers
+[user]
+	signingkey = ~/.ssh/id_ed25519_machine_signing.pub
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+
+# Use HTTPS for GitHub, so pushes go through gh's credential helper with
+# the machine's fine-grained token (GH_CONFIG_DIR) instead of the YubiKey SSH key.
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
+
+# Replace the global gh credential helper with one that reads the machine's gh
+# login, kept apart from any gh login of the user's. The empty value clears
+# the helpers set in ~/.gitconfig.
+[credential "https://github.com"]
+	helper =
+	helper = "!GH_CONFIG_DIR=\"$HOME/.config/gh-machine\" /usr/bin/gh auth git-credential"
