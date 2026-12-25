@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
     Windows-side setup for dotfiles: installs Alacritty, JetBrainsMono Nerd Font (NF/NFM/NFP),
-    and creates the Alacritty config symlink pointing into the WSL2 dotfiles repo.
+    and creates the Alacritty config symlink pointing at the config dfutil deployed in WSL2.
     Called on WSL2 by dfutil through scripts/windows-setup.sh.
 
 .PARAMETER AlacrittyTarget
-    Full Windows path to the alacritty.toml source in the dotfiles repo.
-    Example: \\wsl.localhost\Ubuntu-22.04\home\user\GitHub\dotfiles\alacritty\.config\alacritty\alacritty.toml
+    Full Windows path to the alacritty.toml that dfutil rendered.
+    Example: \\wsl.localhost\Ubuntu-22.04\home\user\.local\share\dfutil\rendered\main\alacritty\.config\alacritty\alacritty.toml
 #>
 param(
     [Parameter(Mandatory)]

@@ -29,14 +29,19 @@ distro=${WSL_DISTRO_NAME:-}
 [ -n "$distro" ] ||
   distro=$(grep '^NAME=' /etc/os-release 2>/dev/null | cut -d'"' -f2 | tr ' ' '-') || true
 
+# Link the deployed config, not the repo's: that one is a template. dfutil
+# deploys dotfiles before it installs tools, so it's there by now.
 repo=$PWD
-toml=/alacritty/.config/alacritty/alacritty.toml
-if [[ "$repo" =~ ^/mnt/([a-zA-Z])(/.*)$ ]]; then
+if ! config=$(readlink -e "$HOME/.config/alacritty/alacritty.toml"); then
+  warn "~/.config/alacritty/alacritty.toml isn't deployed, skipping Windows setup."
+  exit 0
+fi
+if [[ "$config" =~ ^/mnt/([a-zA-Z])(/.*)$ ]]; then
   drive=${BASH_REMATCH[1]^^}
   rest=${BASH_REMATCH[2]}
-  target="${drive}:${rest//\//\\}${toml//\//\\}"
+  target="${drive}:${rest//\//\\}"
 else
-  target="\\\\wsl.localhost\\${distro}${repo//\//\\}${toml//\//\\}"
+  target="\\\\wsl.localhost\\${distro}${config//\//\\}"
 fi
 
 script=$(wslpath -w "$repo/windows-setup.ps1")

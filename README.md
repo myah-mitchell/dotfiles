@@ -26,7 +26,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | Multiplexer | [Zellij](https://zellij.dev/), with zjstatus and zjhints status bars |
 | Editor | [Neovim](https://neovim.io/) (LazyVim) |
 | Theme | [Catppuccin Mocha](https://catppuccin.com/) |
-| Font | JetBrainsMono Nerd Font (the NF, NFM, and NFP variants, not NL) |
+| Font | JetBrainsMono Nerd Font, or another you pick with `dfutil font set <name>` |
 
 ## Prerequisites
 
@@ -68,7 +68,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | --- | --- |
 | `base` | dfutil itself, the core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, and every config package except `nushell`, `pacman`, and `machine-git` |
 | `claude` | Claude Code, Node.js, ccstatusline, and claude-swap |
-| `windows` | Under WSL2 only: Alacritty and the Nerd Font on the Windows side, and a link from Windows Alacritty's config to this repo's |
+| `windows` | Under WSL2 only: Alacritty and the Nerd Font on the Windows side, and a link from Windows Alacritty's config to the one deployed in WSL |
 | `full` | `claude` and `windows`, plus PowerShell and Neovim's heavier language servers (about 460MB) |
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
 | `arch` | On Arch Linux: makepkg settings that stop AUR builds from making separate `-debug` packages |

@@ -1,4 +1,4 @@
-# alacritty.toml: Alacritty terminal configuration
+# alacritty.toml.tmpl: Alacritty terminal configuration
 # https://alacritty.org/config-alacritty.html
 
 [general]
@@ -9,19 +9,19 @@ import = ["~/.config/alacritty/themes/catppuccin-mocha.toml"]
 size = 10.0
 
 [font.normal]
-family = "JetBrainsMono Nerd Font"
+family = "{{ font.family }}"
 style  = "Light"
 
 [font.bold]
-family = "JetBrainsMono Nerd Font"
+family = "{{ font.family }}"
 style  = "SemiBold"
 
 [font.italic]
-family = "JetBrainsMono Nerd Font"
+family = "{{ font.family }}"
 style  = "Light Italic"
 
 [font.bold_italic]
-family = "JetBrainsMono Nerd Font"
+family = "{{ font.family }}"
 style  = "SemiBold Italic"
 
 [font.offset]
