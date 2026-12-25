@@ -8,6 +8,7 @@
 presets = ["base"]
 shells = ["zsh"]
 palette = "mocha"
+font = "JetBrainsMono"
 build_requires = ["rustup"]
 
 # Strings that must never be committed here. Only the names are in the repo: set
@@ -517,14 +518,6 @@ install = "sh scripts/install-themes.sh"
 version = "echo mocha"
 requires = ["bat"]
 
-[tools.jetbrainsmono-nerd-font]
-description = "JetBrainsMono Nerd Font (native Linux; WSL gets it from windows-setup)"
-category = "theme"
-kind = "script"
-install = "sh scripts/install-nerd-font.sh"
-version = "echo latest"
-when = { os = "linux", wsl = false }
-
 # ── Claude Code stack ────────────────────────────────────────────────────────
 # Node comes from nodejs.org: nodejs/node's GitHub releases carry no binaries.
 # A repo-less script tool reinstalls only when its recipe changes, so this
@@ -615,7 +608,7 @@ description = "Alacritty, font, and config link on the Windows side"
 category = "system"
 kind = "script"
 install = "bash scripts/windows-setup.sh"
-version = "echo installed"
+version = "echo 2"  # raise it to rerun the setup on every WSL host
 when = { wsl = true }
 
 # ── Nushell ──────────────────────────────────────────────────────────────────
@@ -697,7 +690,7 @@ tools = [
   "zsh-syntax-highlighting",
   "zsh-you-should-use",
   "catppuccin-themes",
-  "jetbrainsmono-nerd-font",
+  "nerd-font",
   "ssh-dirs",
 ]
 packages = [

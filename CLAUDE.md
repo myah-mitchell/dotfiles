@@ -174,7 +174,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 
 ### Presets
 
-`settings.presets` selects `base`, `settings.shells` selects `zsh`, and `settings.palette` selects `mocha`, which is what `dfutil init` applies when given no presets.
+`settings.presets` selects `base`, `settings.shells` selects `zsh`, `settings.palette` selects `mocha`, and `settings.font` selects `JetBrainsMono`, which is what `dfutil init` applies when given no presets.
 
 | Preset | Adds |
 | --- | --- |
@@ -245,11 +245,11 @@ A tool installs the newest stable release unless it has a `pin`.
 | `claude-swap` | `uv` | Links `cswap` and `claude-swap`, requires `uv` |
 | `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-you-should-use` | `script` | Source tarballs at a pinned git tag (see [Plugins](#plugins)) |
 | `catppuccin-themes` | `script` | Downloads the bat, eza, and zsh-syntax-highlighting themes, then runs `bat cache --build`, so it requires `bat`. Mocha only |
-| `jetbrainsmono-nerd-font` | `script` | `when = { os = "linux", wsl = false }`; WSL gets the font from `windows-setup.ps1` |
+| `nerd-font` | built in | Defined by dfutil when `settings.font` is set, so it has no table in `dfutil.toml`. Native Linux only; WSL gets the font from `windows-setup.ps1` |
 | `nushell-extras` | `script` | The Nushell theme and an empty `secrets.nu`, in the `nushell` preset |
 | `full-marker` | `script` | Creates `~/.local/state/dotfiles/full-install`, which Neovim reads, and removes it on uninstall |
 | `ssh-dirs` | `script` | Creates `~/.ssh/sockets` and runs `chmod 700 ~/.ssh`; `ssh/.ssh/config`'s `ControlPath` needs the directory, or multiplexed connections fail |
-| `windows-setup` | `script` | `when = { wsl = true }`; `scripts/windows-setup.sh` checks WSL interop, finds the distro, converts the repo path, then calls `windows-setup.ps1` |
+| `windows-setup` | `script` | `when = { wsl = true }`; `scripts/windows-setup.sh` checks WSL interop, finds the distro, converts the rendered Alacritty config's path, then calls `windows-setup.ps1` |
 | `rustup` | `script` | Rust toolchain bootstrap, selected through `settings.build_requires` |
 | `cargo-clean-all` | `cargo` | Deletes stale `target/` directories; `post_install` writes its systemd timer |
 
@@ -277,8 +277,13 @@ dfutil renders `*.tmpl` files with `{{ name }}` placeholders and drops the suffi
 
 - `config.kdl.tmpl` uses `{{ home }}` for the four script paths, `{{ prefix }}` for the plugin locations, and `{{ palette.<name> }}` for every color.
 - `starship.toml.tmpl` renders its palette block from the active palette, under the name `catppuccin`, since the block follows the active flavor.
+- `alacritty.toml.tmpl` uses `{{ font.family }}` for its four font families.
 
-`dfutil palette set latte` recolors only those two files. These stay Mocha, deliberately untemplated:
+`dfutil font set <name>` installs another Nerd Font on one host and re-renders `alacritty.toml.tmpl`; `dfutil font list` shows the names. The setting needs dfutil 0.0.5 or newer, and an older one refuses to load the config. Alacritty asks for the Light and SemiBold weights, so a font without them (Hack, for one) shows its nearest weight instead.
+
+VS Code's `editor.fontFamily` and `windows-setup.ps1` name JetBrainsMono directly and don't follow the setting. VS Code writes to its own settings file, and Windows installs its fonts separately.
+
+`dfutil palette set latte` recolors only `config.kdl.tmpl` and `starship.toml.tmpl`. These stay Mocha, deliberately untemplated:
 
 - `zellij/.config/zellij/themes/catppuccin_mm.kdl` holds tweaked values such as `#bb5471`.
 - `alacritty/.config/alacritty/themes/catppuccin-mocha.toml` is imported by name, and Windows Alacritty reads it through the NTFS link (see [WSL2](#wsl2)).
@@ -317,7 +322,7 @@ Three tools are layered deliberately rather than one replacing another:
 
 - difftastic (`difft`) is the default everywhere: `GIT_EXTERNAL_DIFF=difft` in `zsh/.zshenv` and `nushell/env.nu`, aliased over `diff`, plus the `dft*` git aliases. Plain `git diff` uses it.
 - delta is a syntax-highlighting pager for ordinary unified diffs, for when difftastic's structural view isn't what you want. Opt in with the `dd*` git aliases or the `gdd` and `gdds` shell aliases.
-- diffnav is a GitHub-style file-tree browser over a unified diff. It shells out to `delta` by name (`exec.Command("delta", ...)`) for every file, so delta is a hard prerequisite, and it wants a Nerd Font for its tree icons (installed by the `jetbrainsmono-nerd-font` tool, or by `windows-setup` under WSL2). Opt in with the `dn*` git aliases or the `gdn` and `gdns` shell aliases.
+- diffnav is a GitHub-style file-tree browser over a unified diff. It shells out to `delta` by name (`exec.Command("delta", ...)`) for every file, so delta is a hard prerequisite, and it wants a Nerd Font for its tree icons (installed by the `nerd-font` tool, or by `windows-setup` under WSL2). Opt in with the `dn*` git aliases or the `gdn` and `gdns` shell aliases.
 
 ### Integration details
 
@@ -338,16 +343,16 @@ delta publishes no aarch64 musl build and no x86_64 macOS build, so its `assets`
 
 ### Alacritty config symlink
 
-Alacritty runs natively on Windows and reads `%APPDATA%\alacritty\alacritty.toml`. The `windows-setup` tool, in the `windows` and `full` presets, creates an NTFS symlink from there into the WSL2 filesystem, straight at the repo's file:
+Alacritty runs natively on Windows and reads `%APPDATA%\alacritty\alacritty.toml`. The `windows-setup` tool, in the `windows` and `full` presets, creates an NTFS symlink from there into the WSL2 filesystem, at the config dfutil rendered from `alacritty.toml.tmpl`:
 
 ```text
 %APPDATA%\alacritty\alacritty.toml
-  -> \\wsl.localhost\<distro>\home\<user>\dotfiles\alacritty\.config\alacritty\alacritty.toml   (NTFS symlink, created by windows-setup.ps1 through powershell.exe)
+  -> \\wsl.localhost\<distro>\home\<user>\.local\share\dfutil\rendered\main\alacritty\.config\alacritty\alacritty.toml   (NTFS symlink, created by windows-setup.ps1 through powershell.exe)
 ```
 
-`scripts/windows-setup.sh` builds that target. It checks WSL interop, finds the distro name, and converts the repo path: a repo under `/mnt/<drive>` becomes a drive path, anything else a `\\wsl.localhost\<distro>` path. Then it calls `windows-setup.ps1`, which also installs Alacritty with winget and the JetBrainsMono Nerd Font: the `JetBrainsMonoNerdFont*` files (NF, NFM, NFP), not the NL no-ligature variant. The script never fails the run; every problem is a warning.
+`scripts/windows-setup.sh` builds that target. It checks WSL interop, finds the distro name, resolves `~/.config/alacritty/alacritty.toml` to the rendered file, and converts that path: one under `/mnt/<drive>` becomes a drive path, anything else a `\\wsl.localhost\<distro>` path. The link can't point at the repo, whose file is an unrendered template. Then it calls `windows-setup.ps1`, which also installs Alacritty with winget and the JetBrainsMono Nerd Font: the `JetBrainsMonoNerdFont*` files (NF, NFM, NFP), not the NL no-ligature variant. The script never fails the run; every problem is a warning.
 
-The NTFS symlink needs Windows Developer Mode. Without it, `windows-setup.ps1` falls back to `Copy-Item`, so the config is a plain copy instead of a live link, and it prints a manual fallback if that fails too. The tool's `version` never changes, so a plain `dfutil apply` doesn't rerun it: run `dfutil reinstall windows-setup` to refresh the copy or after moving the repo.
+The NTFS symlink needs Windows Developer Mode. Without it, `windows-setup.ps1` falls back to `Copy-Item`, so the config is a plain copy instead of a live link, and it prints a manual fallback if that fails too. The tool's `version` never changes, so a plain `dfutil apply` doesn't rerun it: run `dfutil reinstall windows-setup` to refresh the copy after an edit or a font change. To rerun it on every WSL host, raise the number in its `version` in `dfutil.toml`.
 
 ### Clipboard
 
@@ -363,7 +368,7 @@ Three layers keep everything in sync with the Windows clipboard. Zellij and Neov
 
 ### WSL2 detection and distro name
 
-dfutil detects WSL2 itself. Only under WSL2 does `windows-setup` run (`when = { wsl = true }`); on native Linux, the `jetbrainsmono-nerd-font` tool downloads the Nerd Font instead (`when = { os = "linux", wsl = false }`).
+dfutil detects WSL2 itself. Only under WSL2 does `windows-setup` run (`when = { wsl = true }`); on native Linux, dfutil's built-in `nerd-font` tool installs the Nerd Font instead.
 
 The `\\wsl.localhost\<distro>\...` path for the Alacritty target comes from `$WSL_DISTRO_NAME`, which WSL sets for the session. The fallback, `wsl.exe --list --running --quiet | head -1`, is unreliable when more than one distro is registered or running, since list order doesn't guarantee the current distro comes first. A wrong guess silently points the config at a path that doesn't exist and leaves `%APPDATA%\alacritty\alacritty.toml` missing, which breaks `Ctrl+C` and OSC52 copy in the shell with no obvious error.
 
