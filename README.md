@@ -71,7 +71,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | `windows` | Under WSL2 only: Alacritty and the Nerd Font on the Windows side, and a link from Windows Alacritty's config to this repo's |
 | `full` | `claude` and `windows`, plus PowerShell and Neovim's heavier language servers (about 460MB) |
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
-| `machine-git` | Git settings for Claude Code sessions on this machine: Claude's commits are signed with a key made for the machine, and pushes use a GitHub token limited to chosen repos. Your own git is unchanged |
+| `machine-git` | The GitHub CLI and git settings for Claude Code sessions on this machine: Claude's commits are signed with a key made for the machine, and pushes use a GitHub token limited to chosen repos. Your own git is unchanged |
 | `cargo` | Builds Rust tools from source instead of downloading them, and adds a weekly timer that cleans stale `target/` directories |
 
 Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude Code, and `base` alone on servers. Change a host's presets with `dfutil preset select <name>` or `dfutil preset deselect <name>`, then run `dfutil apply`.

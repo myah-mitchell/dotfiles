@@ -569,6 +569,15 @@ kind = "script"
 install = "mkdir -p \"$HOME/.ssh/sockets\" && chmod 700 \"$HOME/.ssh\" \"$HOME/.ssh/sockets\""
 version = "echo dirs"
 
+# Holds the machine's GitHub token and serves it to git as a credential helper
+# (see machine-git/.config/git/machine.gitconfig).
+[tools.gh]
+description = "GitHub CLI"
+category = "git"
+repo = "cli/cli"
+assets.linux-x86_64 = "gh_*_linux_amd64.tar.gz"
+assets.linux-aarch64 = "gh_*_linux_arm64.tar.gz"
+
 # Signs Claude's commits on this machine. It never replaces an existing key,
 # and uninstalling leaves the key in place, since GitHub holds its public half.
 [tools.machine-signing-key]
@@ -577,7 +586,7 @@ category = "system"
 kind = "script"
 install = "sh scripts/machine-signing-key.sh"
 version = "echo key"
-requires = ["ssh-dirs"]
+requires = ["ssh-dirs", "gh"]
 
 # ── WSL2 ─────────────────────────────────────────────────────────────────────
 [tools.windows-setup]
@@ -713,7 +722,7 @@ shells = ["nushell"]
 
 [presets.machine-git]
 description = "Claude signs with a per-machine key and pushes with a scoped token"
-tools = ["machine-signing-key"]
+tools = ["gh", "machine-signing-key"]
 packages = ["machine-git"]
 
 [presets.cargo]

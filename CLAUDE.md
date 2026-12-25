@@ -199,7 +199,7 @@ Keep `host.toml`'s `repo` absolute or `~`-relative. dfutil 0.0.1 accepts a relat
 | `full` | `--full` | `claude`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
 | `windows` | `--windows` | `windows-setup`, which only runs under WSL2 |
 | `nushell` | `--nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
-| `machine-git` | none | The `machine-signing-key` tool and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). `install.sh` has no equivalent because fleet hosts don't run Claude Code |
+| `machine-git` | none | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). `install.sh` has no equivalent because fleet hosts don't run Claude Code |
 | `cargo` | `--cargo` | `build = "source"`, `rustup`, and `cargo-clean-all` with its weekly timer |
 
 `full` lists `windows-setup` directly instead of extending `windows`, because `--full` implies `--windows` and the tool's `when = { wsl = true }` makes it a no-op elsewhere.
@@ -580,6 +580,8 @@ The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal
 `claude/.claude/settings.json` sets `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, and `GIT_CONFIG_VALUE_0` in its `env`, which makes every git command Claude runs include `~/.config/git/machine.gitconfig`. Only the opt-in `machine-git` preset deploys that file, from the `machine-git` package. git skips a missing include file without an error, so on a machine without the preset, Claude's git behaves exactly like the user's.
 
 The preset is opt-in because the file turns on `commit.gpgsign`, and signing fails on a machine without the key. Its `machine-signing-key` tool runs `scripts/machine-signing-key.sh`, which creates `~/.ssh/id_ed25519_machine_signing` with no passphrase if it's missing, rewrites `~/.config/git/machine-allowed-signers` from it, and prints the public key to add to GitHub as a signing key. It never replaces an existing key, and uninstalling leaves the key in place. The token is never in the repo: log in with `GH_CONFIG_DIR=~/.config/gh-machine gh auth login` once per machine.
+
+The preset installs gh, and `machine-signing-key` requires it, so gh is there for the login. The credential helper calls gh by name because dfutil links it into `~/.local/bin`, not `/usr/bin`.
 
 On a machine that has it, the file signs Claude's commits with that machine's own SSH key. It also rewrites GitHub SSH URLs to HTTPS and points git's credential helper at a separate gh login (`GH_CONFIG_DIR=~/.config/gh-machine`) holding the machine's fine-grained token, limited to chosen repos. The user's own terminal never loads it, so the user's commits and pushes keep their own keys.
 

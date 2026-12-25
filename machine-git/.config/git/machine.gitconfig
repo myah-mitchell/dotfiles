@@ -24,7 +24,8 @@
 
 # Replace the global gh credential helper with one that reads the machine's gh
 # login, kept apart from any gh login of the user's. The empty value clears
-# the helpers set in ~/.gitconfig.
+# the helpers set in ~/.gitconfig. gh is found on PATH, since dfutil installs it
+# in ~/.local/bin rather than /usr/bin.
 [credential "https://github.com"]
 	helper =
-	helper = "!GH_CONFIG_DIR=\"$HOME/.config/gh-machine\" /usr/bin/gh auth git-credential"
+	helper = "!GH_CONFIG_DIR=\"$HOME/.config/gh-machine\" gh auth git-credential"
