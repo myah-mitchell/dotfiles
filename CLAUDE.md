@@ -21,6 +21,7 @@ This file is for Claude Code sessions working in this dotfiles repo. It records 
 - [Theme](#theme)
 - [Plugin risk notes](#plugin-risk-notes)
 - [Pinned-version checks](#pinned-version-checks)
+- [Keeping private strings out of the repo](#keeping-private-strings-out-of-the-repo)
 - [SSH: YubiKey resident key retrieval](#ssh-yubikey-resident-key-retrieval)
 
 ## Zellij mode architecture
@@ -647,6 +648,21 @@ These are `install.sh` flags. dfutil has no equivalent: bump a pin there by edit
 `./install.sh --upgrade=<name>` (for example `--upgrade=zjstatus.wasm` or `--upgrade=ccstatusline`) bumps exactly one pin: it rewrites the pin in `install.sh` with `sed`, installs it, prints the same review note a bump PR would carry, and exits, leaving the change unstaged for review. The fetched tag is validated against `^[A-Za-z0-9._-]+$` first, because it's untrusted input spliced into the script's own source and `sed` has no `%ENV`-style passthrough. It's one dependency per run for the same reason each bump PR is reviewed on its own. For a `TOOL_PINS` name it only rewrites the pin, because the tool rows aren't declared that early in the script; the next normal run installs it. A `*` prefix pin, in `ZELLIJ_PLUGINS` or `TOOL_PINS`, has nothing to bump; `--upgrade` says so and exits.
 
 Both flags share their lookup logic with the CI script, plus a `github-tag` lookup for `ZSH_PLUGINS` that prefers clean `vX.Y.Z` tags over pre-release ones. A plain `sort -V` gets this wrong: in `zsh-users/zsh-syntax-highlighting`, `0.8.0-alpha1-pre-redrawhook` sorts above `0.8.0` even though it's older. Both flags run before the zsh, git, and locale prerequisite checks, so a version check never triggers a `sudo` install.
+
+## Keeping private strings out of the repo
+
+This repo is public. `dfutil.toml` declares `private_domain`, `private_subnet`, and `private_username` as secret variables, with no values. Each host's values live in `~/.config/dfutil/host.toml`, outside the repo. Set them, then install the hook:
+
+```bash
+dfutil var set private_domain <domain>
+dfutil var set private_subnet <subnet-prefix>
+dfutil var set private_username <username>
+dfutil hook install
+```
+
+The pre-commit hook blocks a commit whose added lines contain one of the values, and names the file and variable without printing the value. It matches case exactly, and doesn't check file names or commit messages. A host with no values set checks nothing, and `dfutil hook install` covers only the checkout in `host.toml`'s `repo`, so copy `.git/hooks/pre-commit` to any other clone.
+
+Private SSH rules go in `~/.ssh/config.local`, which `ssh/.ssh/config` includes and the repo doesn't track. VS Code's Remote - SSH extension writes each host it connects to into the tracked `settings.json`; discard those lines, since the `*` entry already covers them.
 
 ## SSH: YubiKey resident key retrieval
 
