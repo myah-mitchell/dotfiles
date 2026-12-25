@@ -34,7 +34,10 @@ alias ls = ^eza --icons=auto --group-directories-first
 # (use `sd` directly; does not replace sed)
 
 # ── Aliases: nvim ────────────────────────────────────────────────────────────
-alias vi   = nvim
+# A command, not an alias: an alias can't depend on whether nvim is installed.
+def --wrapped vi [...rest] {
+  if (which nvim | is-empty) { ^vi ...$rest } else { ^nvim ...$rest }
+}
 
 # ── Aliases: shell nav ────────────────────────────────────────────────────────
 alias lg   = lazygit

@@ -6,6 +6,8 @@
 return {
   {
     "swaits/zellij-nav.nvim",
+    -- Without Zellij, LazyVim's own Ctrl+hjkl split navigation stays in place.
+    cond  = vim.fn.executable("zellij") == 1,
     lazy  = true,
     event = "VeryLazy",
     keys  = {

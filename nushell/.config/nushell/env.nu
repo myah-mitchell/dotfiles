@@ -28,9 +28,9 @@ $env.XDG_CACHE_HOME  = ($env.HOME | path join ".cache")
 $env.XDG_STATE_HOME  = ($env.HOME | path join ".local" "state")
 
 # ── Editors ───────────────────────────────────────────────────────────────────
-$env.EDITOR  = "nvim"
-$env.VISUAL  = "nvim"
-$env.VIMRUNTIME = ($env.HOME | path join ".local" "share" "nvim" "runtime")
+# Neovim comes from dfutil's nvim preset, so a host may not have it.
+$env.EDITOR  = (["nvim" "vim" "vi"] | where {|e| which $e | is-not-empty } | append "nano" | first)
+$env.VISUAL  = $env.EDITOR
 $env.MANPAGER = "sh -c 'col -bx | bat -l man -p'"
 
 # ── Diff / Git ────────────────────────────────────────────────────────────────
