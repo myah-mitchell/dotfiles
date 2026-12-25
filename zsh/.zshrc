@@ -134,15 +134,9 @@ _ssh_agent_start
 unfunction _ssh_agent_start
 
 # ── Tool integrations ─────────────────────────────────────────────────────────
+# dfutil writes one script that sources every tool's init.
 if [[ "$TERM" != "dumb" && -f ~/.local/share/dfutil/init/init.zsh ]]; then
-  # dfutil writes one script that sources every tool's init.
   source ~/.local/share/dfutil/init/init.zsh
-elif [[ "$TERM" != "dumb" ]]; then
-  # install.sh writes one script per tool.
-  [[ -f ~/.local/share/zoxide/init.zsh ]] && source ~/.local/share/zoxide/init.zsh
-  [[ -f ~/.local/share/atuin/init.zsh ]] && source ~/.local/share/atuin/init.zsh
-  [[ -f ~/.cache/starship/init.zsh ]] && source ~/.cache/starship/init.zsh
-  [[ -f ~/.cache/carapace/init.zsh ]] && source ~/.cache/carapace/init.zsh
 fi
 
 # Carapace bridges ~700 commands (including cp/ls/mv/rm/cat/mkdir/etc) to
@@ -177,7 +171,10 @@ compdef _ln ln
 # in its integrated terminal, local or over Remote-SSH. It also runs a hidden
 # interactive shell to read the environment, marked with
 # VSCODE_RESOLVING_ENVIRONMENT, which must never start or attach to Zellij.
+# A host without zellij (no release asset for its platform, say) gets a plain
+# shell; without that check the `exit` below would close every new terminal.
 zellij_autostart() {
+  (( $+commands[zellij] )) || return
   if [[ -z "$ZELLIJ" && -z "$NVIM" && "$TERM" != "dumb" &&
     "$TERM_PROGRAM" != "vscode" && -z "$VSCODE_RESOLVING_ENVIRONMENT" ]]; then
     if [[ "$ZELLIJ_AUTO_ATTACH" == "true" ]]; then

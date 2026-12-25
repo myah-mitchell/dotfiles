@@ -9,11 +9,11 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 - [Quick start](#quick-start)
 - [Presets](#presets)
 - [Keeping a machine up to date](#keeping-a-machine-up-to-date)
+- [Migrating from install.sh](#migrating-from-installsh)
 - [Layout](#layout)
 - [Key bindings](#key-bindings)
 - [Tools](#tools)
 - [Notes](#notes)
-- [install.sh](#installsh)
 - [License](#license)
 
 ## Stack
@@ -30,7 +30,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 
 ## Prerequisites
 
-- Linux, x86_64 or aarch64, WSL2 included. The Zellij fork this repo pins publishes x86_64 builds only, so aarch64 hosts can't install Zellij yet.
+- Linux, x86_64 or aarch64, WSL2 included. The Zellij fork this repo pins publishes x86_64 builds only, so on aarch64 dfutil skips Zellij with a note and zsh starts a plain shell.
 - zsh, git 2.35 or later (for the `zdiff3` merge style), and `curl`, installed through the system package manager.
 - A GitHub token in `GITHUB_TOKEN` for a first install, or a `gh auth login`. Unauthenticated GitHub API calls are capped at 60 an hour, and a first install looks up about 50 releases.
 
@@ -87,6 +87,77 @@ Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude
 | `dfutil sync` | Copies local edits to rendered files back into their templates, pulls, and redeploys |
 | `dfutil schedule enable` | Runs `dfutil update` on a timer |
 | `dfutil rollback <tool>` | Switches a tool back to the version it had before its last install |
+
+## Migrating from install.sh
+
+A host that ran `install.sh` switches to dfutil in place. dfutil refuses to overwrite real files and links it doesn't recognize, and names the path when it does, so the files `install.sh` put outside this repo come off before the first apply, and its leftover state comes off after it. Run the steps in order.
+
+1. Pull the latest commit, which has `dfutil.toml` and no `install.sh`:
+
+   ```bash
+   git -C ~/dotfiles pull
+   ```
+
+2. Download dfutil as in step 1 of [Quick start](#quick-start), then record this host's presets. Pick them to match the flags `install.sh` ran with. `base` is always selected, so list it first:
+
+   | `install.sh` flag | Preset |
+   | --- | --- |
+   | `--claude` | `claude` |
+   | `--full` | `full`, which includes `claude` |
+   | `--windows` | `windows` |
+   | `--nushell` | `nushell` |
+   | `--cargo` | `cargo` |
+
+   ```bash
+   "$boot/dfutil" init --repo ~/dotfiles --preset base,claude
+   ```
+
+   The example selects `base` and `claude`. Separate presets with commas, or repeat `--preset`.
+
+3. If the host ran with `--claude` or `--full`, remove the Node.js that `install.sh` merged into `~/.local` as real files. This also deletes any other global npm package in `~/.local/lib/node_modules`.
+
+   ```bash
+   rm -rf ~/.local/bin/node ~/.local/bin/npm ~/.local/bin/npx ~/.local/bin/corepack \
+     ~/.local/bin/ccstatusline ~/.local/lib/node_modules ~/.local/include/node \
+     ~/.local/share/doc/node ~/.local/share/man/man1/node.1 \
+     ~/.local/share/systemtap/tapset/node.stp
+   ```
+
+4. If the host ran with `--claude` or `--full`, uninstall claude-swap. Its accounts are stored separately and stay.
+
+   ```bash
+   uv tool uninstall claude-swap
+   ```
+
+5. If the host ran with `--full`, remove PowerShell:
+
+   ```bash
+   rm -rf ~/.local/lib/powershell ~/.local/bin/pwsh
+   ```
+
+6. Install the tools and link the configs, then remove the bootstrap copy:
+
+   ```bash
+   "$boot/dfutil" apply
+   rm -r "$boot"
+   ```
+
+   Links into the repo are replaced without `.bak` backups: the tool links in `~/.local/bin` that point into `~/dotfiles/bin/.local/bin`, and every config link. The zsh plugin directories are replaced too. Links into a different checkout, such as an older clone at another path, aren't recognized. If `dfutil apply` stops on a path, it names the path; remove it if `install.sh` created it, and run `dfutil apply` again.
+
+7. Remove the state `install.sh` left behind: the downloaded tools in `~/dotfiles/bin` (untracked in git), the version records, the per-tool init scripts for zsh and Nushell, the git filter config, and the run log.
+
+   ```bash
+   rm -rf ~/dotfiles/bin
+   rm -f ~/.local/bin/.versions ~/.local/bin/.versions-repos
+   rm -f ~/.local/share/zoxide/init.zsh ~/.local/share/atuin/init.zsh \
+     ~/.cache/starship/init.zsh ~/.cache/carapace/init.zsh
+   rm -f ~/.local/share/zoxide/init.nu ~/.local/share/atuin/init.nu \
+     ~/.cache/starship/init.nu ~/.cache/carapace/init.nu
+   git -C ~/dotfiles config --remove-section filter.homepath
+   rm -f ~/.local/state/dotfiles/install.log
+   ```
+
+8. Open a new terminal and check it. The prompt renders, zsh starts Zellij, and `dfutil status` lists every tool with its installed version.
 
 ## Layout
 
@@ -197,10 +268,6 @@ To run the system binary instead of an alias, use zsh's `command` builtin, for e
 - One ssh-agent runs per host, at `~/.ssh/agent/<host>.sock`, shared by every shell.
 - To retrieve SSH keys stored on a YubiKey, run `scripts/yubikey-ssh-keys.sh` with the key plugged in. Under WSL2 the key has to be passed through with usbipd first; see `CLAUDE.md`.
 - `mosh` has no release binaries, so install it through the system package manager if you want it.
-
-## install.sh
-
-`install.sh` is the older installer, kept while fleet hosts still deploy this repo through it. It installs the same tools and links the same packages without dfutil, and `./install.sh --help` lists its flags. Don't run both on one machine: they keep separate state and both write to `~/.local/bin`.
 
 ## License
 

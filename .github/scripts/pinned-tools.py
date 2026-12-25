@@ -8,8 +8,8 @@ including its current version, for check-pinned-version.sh.
 A tool is covered when its pin names one exact release:
   - a github tool with `pin = "tag:<tag>"` or an exact `X.Y.Z` / `vX.Y.Z` pin
   - an npm tool with an exact `X.Y.Z` pin
-  - a zsh plugin: a script tool whose install runs
-    `scripts/install-zsh-plugin.sh <name> <owner/repo> <tag>`
+  - a script tool with `versions = "tags"` and an exact `X.Y.Z` / `vX.Y.Z`
+    pin, such as a zsh plugin
 
 Floating pins (`latest`, `15`, `15.1`, a `*` prefix) already track upstream
 at install time, so they're left out.
@@ -17,7 +17,6 @@ at install time, so they're left out.
 
 import json
 import re
-import shlex
 import sys
 import tomllib
 
@@ -48,12 +47,14 @@ def entry(name, tool):
             return None
         return {"name": name, "kind": "npm", "role": "npm",
                 "package": tool.get("package", name), "version": pin}
-    if kind == "script":
-        words = shlex.split(tool.get("install", ""))
-        if len(words) == 5 and words[1] == "scripts/install-zsh-plugin.sh":
-            _, _, plugin, repo, tag = words
-            return {"name": name, "kind": "github-tag", "role": "zsh-plugin",
-                    "repo": repo, "version": tag}
+    if kind == "script" and tool.get("versions") == "tags" and "repo" in tool:
+        if not EXACT_VERSION.match(pin):
+            return None
+        role = ("zsh-plugin"
+                if "scripts/install-zsh-plugin.sh" in tool.get("install", "")
+                else "tag")
+        return {"name": name, "kind": "github-tag", "role": role,
+                "repo": tool["repo"], "version": pin}
     return None
 
 

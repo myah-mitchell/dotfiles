@@ -10,7 +10,7 @@ if not vim.loop.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Set by dfutil's full preset or install.sh --full
+-- Set by dfutil's full preset
 -- (~/.local/state/dotfiles/full-install); see lua/plugins/lsp-servers.lua for the full explanation. Node.js itself
 -- always installs (ccstatusline needs it too), so this marker, not "is node
 -- on PATH", is what distinguishes a full IDE workstation from a minimal
@@ -33,9 +33,9 @@ local spec = {
   -- window so you always see where you are in the file (VSCode "Sticky Scroll").
   { import = "lazyvim.plugins.extras.ui.treesitter-context" },
   -- Language support. Rust uses cargo/rust-analyzer (no Node/pwsh dependency,
-  -- always on). Python's ruff is a standalone binary from dfutil or install.sh
+  -- always on). Python's ruff is a standalone binary from dfutil
   -- (always on); its pyright LSP is Node/Mason-based and disabled outside
-  -- --full in lsp-servers.lua. HTML, CSS, Emmet and Bash servers are added
+  -- the full preset in lsp-servers.lua. HTML, CSS, Emmet and Bash servers are added
   -- manually in plugins/lsp-servers.lua (no dedicated lang.* extras exist for
   -- them) and gated there the same way. PowerShell's server (powershell_es)
   -- is also there, gated on `vim.fn.executable("pwsh")` directly rather than
@@ -46,7 +46,7 @@ local spec = {
   -- LSP, markdownlint-cli2/prettier/markdown-toc (Mason/Node) and the
   -- markdown-preview.nvim browser preview (<leader>cp). Toggle rendering with
   -- <leader>um. Left ungated: markdown editing is common enough on any
-  -- machine to not tie it to --full, and its Node tooling is comparatively
+  -- machine to not tie it to the full preset, and its Node tooling is comparatively
   -- small (~30MB) next to the PHP/PowerShell/web-LSP chunks that are gated.
   { import = "lazyvim.plugins.extras.lang.markdown" },
 

@@ -1,14 +1,14 @@
-# dfutil manifest for these dotfiles. It sits beside install.sh, which fleet
-# hosts still run; keep the two in step. The "dfutil" section of CLAUDE.md maps
-# one onto the other and lists what dfutil can't express yet.
+# dfutil manifest for these dotfiles. The "dfutil" section of CLAUDE.md
+# explains the layout and lists what dfutil can't express yet.
 #
-# Asset globs are anchored: they must match the whole asset name. The patterns
-# are the install.sh ones, so run `dfutil plan` to catch any that drift.
+# Asset globs are anchored: they must match the whole asset name. Run
+# `dfutil plan` after an upstream renames its assets.
 
 [settings]
 presets = ["base"]
 shells = ["zsh"]
 palette = "mocha"
+build_requires = ["rustup"]
 
 # Strings that must never be committed here. Only the names are in the repo: set
 # each value on a host with `dfutil var set`, which writes it to host.toml. The
@@ -19,8 +19,6 @@ private_subnet = { description = "Start of internal IP addresses", secret = true
 private_username = { description = "Local username", secret = true }
 
 # ── Packages ─────────────────────────────────────────────────────────────────
-# The `bin` package is left out on purpose. It is install.sh's own download
-# target, and dfutil keeps tools under its own directories.
 
 [packages.bash]
 description = "bash startup files"
@@ -104,10 +102,12 @@ init.zsh = "starship init zsh"
 init.bash = "starship init bash"
 init.nushell = "starship init nu"
 
-# TEMPORARY: the myah-mitchell fork, as in install.sh. The prefix pin tracks the
-# fork's ea-v0.46.7 prerelease builds. Revert to upstream by changing repo and
-# dropping the pin. The fork publishes only x86_64, so aarch64 fails at install
-# time, same as install.sh.
+# TEMPORARY: the myah-mitchell fork. The prefix pin tracks the fork's
+# ea-v0.46.7 prerelease builds. Revert to upstream by changing repo and
+# dropping the pin, and add back
+# assets.linux-aarch64 = "zellij-aarch64-unknown-linux-musl.tar.gz". The fork
+# publishes only x86_64, so dfutil skips zellij on aarch64 with a note, and
+# .zshrc starts a plain shell there.
 [tools.zellij]
 description = "Terminal multiplexer (fork)"
 category = "zellij"
@@ -115,7 +115,6 @@ repo = "myah-mitchell/zellij"
 crate = "zellij"
 pin = "fork-ea-v0.46.7-*"
 assets.linux-x86_64 = "zellij-x86_64-unknown-linux-musl.tar.gz"
-assets.linux-aarch64 = "zellij-aarch64-unknown-linux-musl.tar.gz"
 
 [tools.nu]
 description = "Nushell binary"
@@ -381,7 +380,7 @@ assets.linux-aarch64 = "jq-linux-arm64"
 [tools.tree-sitter-cli]
 description = "tree-sitter CLI"
 category = "dev"
-# Installed as tree-sitter-cli, matching install.sh.
+# Installed as tree-sitter-cli, the crate name.
 repo = "tree-sitter/tree-sitter"
 assets.linux-x86_64 = "tree-sitter-cli-linux-x64.zip"
 assets.linux-aarch64 = "tree-sitter-cli-linux-arm64.zip"
@@ -461,8 +460,8 @@ assets.any = "zjhints.wasm"
 links = { "share/zellij/plugins/zjhints.wasm" = "zjhints.wasm" }
 post_install = "sh scripts/zellij-seed-permissions.sh zjhints.wasm ReadApplicationState MessageAndLaunchOtherPlugins RunActionsAsUser ChangeApplicationState OpenTerminalsOrPlugins"
 
-# Ships in zjhints' releases. Installed but not loaded by any layout yet, and
-# install.sh has no permissions entry for it either.
+# Ships in zjhints' releases. Installed but not loaded by any layout yet, so it
+# has no permission seeding either.
 [tools.zjtabs]
 description = "Zellij tab bar (not loaded yet)"
 category = "zellij"
@@ -472,33 +471,39 @@ assets.any = "zjtabs.wasm"
 links = { "share/zellij/plugins/zjtabs.wasm" = "zjtabs.wasm" }
 
 # ── zsh plugins ──────────────────────────────────────────────────────────────
-# These repos publish tags but no GitHub Releases, so the github kind cannot see
-# them. Each is a repo-less script tool with the tag in its install command, so
-# a bump changes the recipe and triggers a reinstall. The plugin ends up at
-# <prefix>/share/zsh/plugins/<name>, the path .zshrc already sources.
+# These repos publish tags but no GitHub Releases, so each is a script tool
+# whose pin resolves against the repo's git tags (`versions = "tags"`). The
+# install script downloads the source tarball at $DFUTIL_VERSION, the resolved
+# tag, to <prefix>/share/zsh/plugins/<name>, the path .zshrc sources.
 
 [tools.zsh-autosuggestions]
 description = "Fish-style autosuggestions"
 category = "shell"
 kind = "script"
-install = "sh scripts/install-zsh-plugin.sh zsh-autosuggestions zsh-users/zsh-autosuggestions v0.7.1"
-version = "echo v0.7.1"
+repo = "zsh-users/zsh-autosuggestions"
+versions = "tags"
+pin = "v0.7.1"
+install = "sh scripts/install-zsh-plugin.sh zsh-autosuggestions zsh-users/zsh-autosuggestions \"$DFUTIL_VERSION\""
 uninstall = "rm -f \"$DFUTIL_PREFIX/share/zsh/plugins/zsh-autosuggestions\""
 
 [tools.zsh-syntax-highlighting]
 description = "Command-line syntax highlighting"
 category = "shell"
 kind = "script"
-install = "sh scripts/install-zsh-plugin.sh zsh-syntax-highlighting zsh-users/zsh-syntax-highlighting 0.8.0"
-version = "echo 0.8.0"
+repo = "zsh-users/zsh-syntax-highlighting"
+versions = "tags"
+pin = "0.8.0"
+install = "sh scripts/install-zsh-plugin.sh zsh-syntax-highlighting zsh-users/zsh-syntax-highlighting \"$DFUTIL_VERSION\""
 uninstall = "rm -f \"$DFUTIL_PREFIX/share/zsh/plugins/zsh-syntax-highlighting\""
 
 [tools.zsh-you-should-use]
 description = "Reminds you of aliases you have"
 category = "shell"
 kind = "script"
-install = "sh scripts/install-zsh-plugin.sh zsh-you-should-use MichaelAquilina/zsh-you-should-use 1.11.1"
-version = "echo 1.11.1"
+repo = "MichaelAquilina/zsh-you-should-use"
+versions = "tags"
+pin = "1.11.1"
+install = "sh scripts/install-zsh-plugin.sh zsh-you-should-use MichaelAquilina/zsh-you-should-use \"$DFUTIL_VERSION\""
 uninstall = "rm -f \"$DFUTIL_PREFIX/share/zsh/plugins/zsh-you-should-use\""
 
 # ── Themes ───────────────────────────────────────────────────────────────────
@@ -539,6 +544,8 @@ category = "claude"
 kind = "script"
 install = "curl -fsSL https://claude.ai/install.sh | bash"
 version = "claude --version | cut -d' ' -f1"
+# The native updater never deletes old versions, 300 to 350MB each.
+post_apply = "sh scripts/prune-claude-versions.sh"
 
 [tools.ccstatusline]
 description = "Claude Code status line"
@@ -620,9 +627,8 @@ install = "sh scripts/install-nushell-extras.sh"
 version = "echo mocha"
 
 # ── Building from source ─────────────────────────────────────────────────────
-# dfutil has no way to order the rustup bootstrap ahead of source builds, since
-# `requires` pulls its target into every selection. Run `dfutil apply` twice
-# on a host with no Rust toolchain, or install rustup first.
+# settings.build_requires selects rustup, and installs it first, only on a host
+# where something builds from source.
 [tools.rustup]
 description = "Rust toolchain bootstrap"
 category = "dev"
@@ -636,7 +642,6 @@ description = "Deletes stale Cargo target dirs, on a weekly timer"
 category = "dev"
 kind = "cargo"
 crate = "cargo-clean-all"
-requires = ["rustup"]
 post_install = "sh scripts/cargo-clean-all-timer.sh install"
 uninstall = "sh scripts/cargo-clean-all-timer.sh remove"
 
@@ -747,4 +752,4 @@ packages = ["machine-git"]
 [presets.cargo]
 description = "Build Rust tools from source, and clean stale target dirs weekly"
 build = "source"
-tools = ["rustup", "cargo-clean-all"]
+tools = ["cargo-clean-all"]

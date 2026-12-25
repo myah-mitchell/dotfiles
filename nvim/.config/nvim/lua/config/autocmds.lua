@@ -60,11 +60,8 @@ vim.api.nvim_create_autocmd("FileType", {
 -- WSL2 clipboard: OSC52 passthrough via Alacritty
 if vim.fn.has("wsl") == 1 then
   -- Neovim's clipboard exec isn't shell-expanded, so a literal "~" or "$HOME"
-  -- in the command string wouldn't resolve. But unlike zellij/config.kdl
-  -- (static KDL data read by zjstatus's WASM plugin, which has no expansion
-  -- of its own either; see the homepath git filter note in CLAUDE.md), this
-  -- is Lua, evaluated by nvim itself on whatever machine it's running on. No
-  -- baked-in path or git filter needed: just compute it here.
+  -- in the command string wouldn't resolve. This is Lua, evaluated by nvim on
+  -- whatever machine it's running on, so compute the path here.
   local clip_clean = vim.fn.expand("~/.config/zellij/scripts/clip-clean.py")
   vim.g.clipboard = {
     name  = "WslClipboard",
