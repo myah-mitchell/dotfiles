@@ -7,7 +7,7 @@
 [settings]
 presets = ["base"]
 shells = ["zsh"]
-palette = "mocha"
+palette = "catppuccin-mocha"
 font = "JetBrainsMono"
 build_requires = ["rustup"]
 

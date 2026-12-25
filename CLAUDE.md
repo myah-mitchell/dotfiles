@@ -164,7 +164,7 @@ The pre-migration setup also ran three plugins (`nu_plugin_skim`, `nu_plugin_dns
 | Path | Holds |
 | --- | --- |
 | `dfutil.toml` | Settings, packages, tools, and presets |
-| `palettes/mocha.toml`, `palettes/latte.toml` | The 26 Catppuccin color names for each flavor |
+| `palettes/catppuccin-<flavor>.toml` | The 26 Catppuccin color names for each flavor: `latte`, `frappe`, `macchiato`, and `mocha` |
 | `scripts/` | Helpers that script tools and hooks run from the repo root |
 | `windows-setup.ps1` | The Windows half of the `windows-setup` tool (see [WSL2](#wsl2)) |
 | `zellij/.config/zellij/config.kdl.tmpl` | Zellij config with the home path, plugin path, and colors as placeholders |
@@ -174,7 +174,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 
 ### Presets
 
-`settings.presets` selects `base`, `settings.shells` selects `zsh`, `settings.palette` selects `mocha`, and `settings.font` selects `JetBrainsMono`, which is what `dfutil init` applies when given no presets.
+`settings.presets` selects `base`, `settings.shells` selects `zsh`, `settings.palette` selects `catppuccin-mocha`, and `settings.font` selects `JetBrainsMono`, which is what `dfutil init` applies when given no presets.
 
 | Preset | Adds |
 | --- | --- |
@@ -283,7 +283,7 @@ dfutil renders `*.tmpl` files with `{{ name }}` placeholders and drops the suffi
 
 VS Code's `editor.fontFamily` and `windows-setup.ps1` name JetBrainsMono directly and don't follow the setting. VS Code writes to its own settings file, and Windows installs its fonts separately.
 
-`dfutil palette set latte` recolors only `config.kdl.tmpl` and `starship.toml.tmpl`. These stay Mocha, deliberately untemplated:
+`dfutil palette set catppuccin-latte` recolors only `config.kdl.tmpl` and `starship.toml.tmpl`. These stay Mocha, deliberately untemplated:
 
 - `zellij/.config/zellij/themes/catppuccin_mm.kdl` holds tweaked values such as `#bb5471`.
 - `alacritty/.config/alacritty/themes/catppuccin-mocha.toml` is imported by name, and Windows Alacritty reads it through the NTFS link (see [WSL2](#wsl2)).
@@ -510,7 +510,7 @@ Catppuccin Mocha everywhere. Two files render from `palettes/` (see [Templates a
 
 | Location | Holds |
 | --- | --- |
-| `palettes/mocha.toml`, `palettes/latte.toml` | The color names the two templates fill in |
+| `palettes/catppuccin-<flavor>.toml` | The color names the two templates fill in |
 | `alacritty/.config/alacritty/themes/catppuccin-mocha.toml` | Terminal colors (the source of truth) |
 | `git/.gitconfig` | Inline colors for diff and status output, plus the `[delta]` style keys |
 | `starship/.config/starship.toml.tmpl` | The full palette, rendered into `[palettes.catppuccin]` at the bottom |
