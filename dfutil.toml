@@ -65,6 +65,9 @@ description = "ccstatusline layout"
 [packages.nushell]
 description = "Nushell config"
 
+[packages.pacman]
+description = "makepkg overrides for Arch hosts"
+
 [packages.machine-git]
 description = "Git settings Claude sessions load: signing key and scoped token"
 
@@ -719,6 +722,10 @@ description = "Nushell as a secondary shell"
 tools = ["nu", "nushell-extras"]
 packages = ["nushell"]
 shells = ["nushell"]
+
+[presets.arch]
+description = "Arch Linux hosts: makepkg settings"
+packages = ["pacman"]
 
 [presets.machine-git]
 description = "Claude signs with a per-machine key and pushes with a scoped token"

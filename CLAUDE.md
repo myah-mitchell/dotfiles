@@ -194,11 +194,12 @@ Keep `host.toml`'s `repo` absolute or `~`-relative. dfutil 0.0.1 accepts a relat
 
 | Preset | `install.sh` flag | Adds |
 | --- | --- | --- |
-| `base` | none | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell` and `machine-git` |
+| `base` | none | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell`, `pacman`, and `machine-git` |
 | `claude` | `--claude` | `claude`, `node`, `ccstatusline`, `claude-swap` |
 | `full` | `--full` | `claude`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
 | `windows` | `--windows` | `windows-setup`, which only runs under WSL2 |
 | `nushell` | `--nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
+| `arch` | none | The `pacman` package, for `~/.config/pacman/makepkg.conf`. `install.sh` has no equivalent because fleet hosts don't run Arch |
 | `machine-git` | none | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). `install.sh` has no equivalent because fleet hosts don't run Claude Code |
 | `cargo` | `--cargo` | `build = "source"`, `rustup`, and `cargo-clean-all` with its weekly timer |
 
