@@ -45,10 +45,11 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
      | tar -xz -C "$boot" dfutil
    ```
 
-2. Clone this repo to `~/dotfiles` and record this host's presets in `~/.config/dfutil/host.toml`. Add presets after `base` with commas; see [Presets](#presets).
+2. Clone this repo to `~/.dotfiles` and record this host's presets in `~/.config/dfutil/host.toml`. Add presets after `base` with commas; see [Presets](#presets).
 
    ```bash
-   "$boot/dfutil" init --repo https://github.com/myah-mitchell/dotfiles.git --preset base
+   "$boot/dfutil" init --repo https://github.com/myah-mitchell/dotfiles.git \
+     --clone-to ~/.dotfiles --preset base
    ```
 
 3. Install the tools and link the configs, then remove the bootstrap copy:
