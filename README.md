@@ -31,7 +31,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 ## Prerequisites
 
 - Linux, x86_64 or aarch64, WSL2 included. The Zellij fork this repo pins publishes x86_64 builds only, so on aarch64 dfutil skips Zellij with a note and zsh starts a plain shell.
-- zsh, git 2.35 or later (for the `zdiff3` merge style), and `curl`, installed through the system package manager.
+- git 2.35 or later (for the `zdiff3` merge style) and `curl`, installed through the system package manager. The `zsh` preset, and the presets that include it, also need zsh.
 - A GitHub token in `GITHUB_TOKEN` for a first install, or a `gh auth login`. Unauthenticated GitHub API calls are capped at 60 an hour, and a first install looks up about 50 releases.
 
 ## Quick start
@@ -60,22 +60,25 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 
    Any real file already at a config's path is moved aside as `<path>.bak.<timestamp>`.
 
-4. Open a new terminal. zsh starts Zellij, and the prompt, history search (`Ctrl+R`), and completions load. Neovim installs its plugins the first time it opens.
+4. Open a new terminal. The prompt, history search (`Ctrl+R`), and completions load. With the `zsh` preset, the shell is zsh. With the `zellij` preset, zsh also starts Zellij. With the `nvim` preset, Neovim installs its plugins the first time it opens.
 
 ## Presets
 
 | Preset | Adds |
 | --- | --- |
-| `base` | dfutil itself, the core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, and every config package except `nushell`, `pacman`, and `machine-git` |
+| `base` | dfutil itself, the core and CLI tools, themes, the Nerd Font on native Linux, and the config packages no other preset lists. The shell is bash, with the same prompt, history search, and completions |
+| `zsh` | zsh with its plugins, aliases, and config. bash hands every interactive session to it |
+| `zellij` | `zsh`, plus Zellij with its plugins and config. zsh starts it in every new terminal |
+| `nvim` | Neovim with its config, and the tree-sitter CLI its parsers need. Without it, the editor is `vim`, `vi`, or `nano`, whichever the host has |
 | `claude` | Claude Code, Node.js, ccstatusline, and claude-swap |
 | `windows` | Under WSL2 only: Alacritty and the Nerd Font on the Windows side, and a link from Windows Alacritty's config to the one deployed in WSL |
-| `full` | `claude` and `windows`, plus PowerShell and Neovim's heavier language servers (about 460MB) |
+| `full` | `claude`, `zellij`, `nvim`, and `windows`, plus PowerShell and Neovim's heavier language servers (about 460MB) |
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
 | `arch` | On Arch Linux: makepkg settings that stop AUR builds from making separate `-debug` packages |
 | `machine-git` | The GitHub CLI and git settings for Claude Code sessions on this machine: Claude's commits are signed with a key made for the machine, and pushes use a GitHub token limited to chosen repos. Your own git is unchanged |
 | `cargo` | Builds Rust tools from source instead of downloading them, and adds a weekly timer that cleans stale `target/` directories |
 
-Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude Code, and `base` alone on servers. Change a host's presets with `dfutil preset select <name>` or `dfutil preset deselect <name>`, then run `dfutil apply`.
+Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude Code, and `base` alone on servers. Add `zsh`, `zellij`, and `nvim` to either of the last two where you want them. Change a host's presets with `dfutil preset select <name>` or `dfutil preset deselect <name>`, then run `dfutil apply`.
 
 ## Keeping a machine up to date
 
@@ -98,21 +101,21 @@ A host that ran `install.sh` switches to dfutil in place. dfutil refuses to over
    git -C ~/dotfiles pull
    ```
 
-2. Download dfutil as in step 1 of [Quick start](#quick-start), then record this host's presets. Pick them to match the flags `install.sh` ran with. `base` is always selected, so list it first:
+2. Download dfutil as in step 1 of [Quick start](#quick-start), then record this host's presets. Pick them to match the flags `install.sh` ran with. `base` is always selected, so list it first. `install.sh` always set up zsh, Zellij, and Neovim, so add `zellij` (which includes `zsh`) and `nvim` to keep them:
 
    | `install.sh` flag | Preset |
    | --- | --- |
    | `--claude` | `claude` |
-   | `--full` | `full`, which includes `claude` |
+   | `--full` | `full`, which includes `claude`, `zellij`, and `nvim` |
    | `--windows` | `windows` |
    | `--nushell` | `nushell` |
    | `--cargo` | `cargo` |
 
    ```bash
-   "$boot/dfutil" init --repo ~/dotfiles --preset base,claude
+   "$boot/dfutil" init --repo ~/dotfiles --preset base,zellij,nvim,claude
    ```
 
-   The example selects `base` and `claude`. Separate presets with commas, or repeat `--preset`.
+   The example is for a host that ran with `--claude`. Separate presets with commas, or repeat `--preset`.
 
 3. If the host ran with `--claude` or `--full`, remove the Node.js that `install.sh` merged into `~/.local` as real files. This also deletes any other global npm package in `~/.local/lib/node_modules`.
 
@@ -221,7 +224,7 @@ The bottom bars show the mode, tabs, weather, system load, battery, and the time
 
 ### Shell and editor
 
-`starship`, `zellij`, `nvim`, `atuin`, `zoxide`, `carapace`, and `yazi`. With the `nushell` preset, also `nu`.
+`starship`, `atuin`, `zoxide`, `carapace`, and `yazi`. The `zellij`, `nvim`, and `nushell` presets add `zellij`, `nvim`, and `nu`.
 
 ### CLI tools
 
@@ -257,7 +260,7 @@ The bottom bars show the mode, tabs, weather, system load, battery, and the time
 | [presenterm](https://github.com/mfontanini/presenterm) | | Terminal slideshows (x86_64 only) |
 | [asciinema](https://github.com/asciinema/asciinema) | | Terminal recording |
 | [ruff](https://github.com/astral-sh/ruff) and [uv](https://github.com/astral-sh/uv) | | Python linting and packaging |
-| [tree-sitter](https://github.com/tree-sitter/tree-sitter) | | Parser CLI for Neovim's treesitter |
+| [tree-sitter](https://github.com/tree-sitter/tree-sitter) | | Parser CLI for Neovim's treesitter (`nvim` preset) |
 
 To run the system binary instead of an alias, use zsh's `command` builtin, for example `command ls -la`.
 

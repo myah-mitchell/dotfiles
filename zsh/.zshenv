@@ -21,8 +21,13 @@ export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_STATE_HOME="$HOME/.local/state"
 
 # ── Editors ───────────────────────────────────────────────────────────────────
-export EDITOR="nvim"
-export VISUAL="nvim"
+# Neovim comes from dfutil's nvim preset, so a host may not have it. git reads
+# these too: .gitconfig sets no core.editor.
+for EDITOR in nvim vim vi nano; do
+  (( $+commands[$EDITOR] )) && break
+done
+export EDITOR
+export VISUAL="$EDITOR"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # ── Diff / Git ────────────────────────────────────────────────────────────────

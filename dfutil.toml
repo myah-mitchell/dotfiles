@@ -6,7 +6,9 @@
 
 [settings]
 presets = ["base"]
-shells = ["zsh"]
+# Both, on every host: dfutil doesn't write init scripts for tools that are
+# already installed when a preset adds a shell later.
+shells = ["bash", "zsh"]
 palette = "catppuccin-mocha"
 font = "JetBrainsMono"
 build_requires = ["rustup"]
@@ -645,7 +647,6 @@ description = "Default tools and the always-on config packages"
 tools = [
   "dfutil",
   "starship",
-  "zellij",
   "bat",
   "fd",
   "rg",
@@ -677,28 +678,15 @@ tools = [
   "mdcat",
   "7zz",
   "jq",
-  "tree-sitter-cli",
   "atuin",
   "yazi",
-  "nvim",
-  "zellij-autolock",
-  "zjstatus",
-  "zellij-newtab-plus",
-  "zjhints",
-  "zjtabs",
-  "zsh-autosuggestions",
-  "zsh-syntax-highlighting",
-  "zsh-you-should-use",
   "catppuccin-themes",
   "nerd-font",
   "ssh-dirs",
 ]
 packages = [
   "bash",
-  "zsh",
   "starship",
-  "zellij",
-  "nvim",
   "git",
   "ripgrep",
   "bat",
@@ -713,6 +701,34 @@ packages = [
   "vscode",
 ]
 
+[presets.zsh]
+description = "zsh as the interactive shell, with its plugins and config"
+tools = [
+  "zsh-autosuggestions",
+  "zsh-syntax-highlighting",
+  "zsh-you-should-use",
+]
+packages = ["zsh"]
+
+# Zellij opens zsh in its panes, and .zshrc is what starts Zellij.
+[presets.zellij]
+description = "Zellij, its plugins, and its config"
+extends = ["zsh"]
+tools = [
+  "zellij",
+  "zellij-autolock",
+  "zjstatus",
+  "zellij-newtab-plus",
+  "zjhints",
+  "zjtabs",
+]
+packages = ["zellij"]
+
+[presets.nvim]
+description = "Neovim, the tree-sitter CLI its parsers build with, and its config"
+tools = ["nvim", "tree-sitter-cli"]
+packages = ["nvim"]
+
 [presets.claude]
 description = "Claude Code stack"
 extends = ["base"]
@@ -720,7 +736,7 @@ tools = ["claude", "node", "ccstatusline", "claude-swap"]
 
 [presets.full]
 description = "Full IDE workstation: PowerShell, heavy LSPs, Windows-side setup"
-extends = ["claude"]
+extends = ["claude", "zellij", "nvim"]
 tools = ["pwsh", "full-marker", "windows-setup"]
 
 [presets.windows]

@@ -3,7 +3,6 @@
 	email = code@mitchell.dev
 
 [core]
-	editor      = nvim
 	pager       = less -R
 	excludesFile = ~/.gitignore_global
 	autocrlf    = input

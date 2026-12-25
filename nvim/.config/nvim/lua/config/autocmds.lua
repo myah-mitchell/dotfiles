@@ -63,6 +63,9 @@ if vim.fn.has("wsl") == 1 then
   -- in the command string wouldn't resolve. This is Lua, evaluated by nvim on
   -- whatever machine it's running on, so compute the path here.
   local clip_clean = vim.fn.expand("~/.config/zellij/scripts/clip-clean.py")
+  if vim.fn.executable(clip_clean) == 0 then
+    clip_clean = "clip.exe" -- no zellij package on this host
+  end
   vim.g.clipboard = {
     name  = "WslClipboard",
     -- routes through clip-clean.py (see zellij/scripts) instead of clip.exe directly,

@@ -36,7 +36,7 @@ alias btm='btm'
 # (use `sd` directly; does not replace sed)
 
 # ── Aliases: nvim ────────────────────────────────────────────────────────────
-alias vi='nvim'
+(( $+commands[nvim] )) && alias vi='nvim'
 
 # ── Aliases: shell nav ────────────────────────────────────────────────────────
 alias lg='lazygit'

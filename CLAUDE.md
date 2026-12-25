@@ -82,7 +82,7 @@ Neovim's clipboard `copy` entry in `nvim/.config/nvim/lua/config/autocmds.lua` h
 
 ## Zsh
 
-zsh is the primary shell. Its config lives in the `zsh` package, laid out flat under `$HOME` like the `bash` package rather than XDG-nested, because zsh's bootstrap files have no built-in `$XDG_CONFIG_HOME` awareness and relocating them with `ZDOTDIR` needs a fragile bootstrap trick.
+zsh is the primary shell, on hosts with the `zsh` preset. Without it, `.bashrc` stays in bash, sets the few variables the `base` configs need, and sources `init.bash`. The zsh config lives in the `zsh` package, laid out flat under `$HOME` like the `bash` package rather than XDG-nested, because zsh's bootstrap files have no built-in `$XDG_CONFIG_HOME` awareness and relocating them with `ZDOTDIR` needs a fragile bootstrap trick.
 
 | File | Deployed to | Holds |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ zsh is the primary shell. Its config lives in the `zsh` package, laid out flat u
 
 Shell-init scripts are sourced from a fixed, pre-generated path rather than generated on the fly, for the same reason the Zellij plugins are local files: they're sourced on every new shell, so generating them each time would add latency to every terminal.
 
-dfutil writes every tool's init script under `~/.local/share/dfutil/init/` and concatenates the ones for each selected shell into `init.zsh`, `init.bash`, and `init.nu` there, sourcing tools in name order (atuin, carapace, starship, zoxide). `.zshrc` sources `init.zsh` when it exists, and `config.nu` does the same with `init.nu`. A new tool that generates an init script declares it as `init.<shell>` in `dfutil.toml`.
+dfutil writes every tool's init script under `~/.local/share/dfutil/init/` and concatenates the ones for each selected shell into `init.zsh`, `init.bash`, and `init.nu` there, sourcing tools in name order (atuin, carapace, starship, zoxide). `.zshrc` sources `init.zsh` when it exists, `.bashrc` does the same with `init.bash`, and `config.nu` does the same with `init.nu`. A new tool that generates an init script declares it as `init.<shell>` in `dfutil.toml`.
 
 ### History
 
@@ -174,13 +174,16 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 
 ### Presets
 
-`settings.presets` selects `base`, `settings.shells` selects `zsh`, `settings.palette` selects `catppuccin-mocha`, and `settings.font` selects `JetBrainsMono`, which is what `dfutil init` applies when given no presets.
+`settings.presets` selects `base`, `settings.shells` selects `bash` and `zsh`, `settings.palette` selects `catppuccin-mocha`, and `settings.font` selects `JetBrainsMono`, which is what `dfutil init` applies when given no presets.
 
 | Preset | Adds |
 | --- | --- |
-| `base` | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell`, `pacman`, and `machine-git` |
+| `base` | `dfutil` itself, core and CLI tools, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package no other preset lists |
+| `zsh` | The three zsh plugin tools and the `zsh` package |
+| `zellij` | `zsh`, plus `zellij`, its five plugin tools, and the `zellij` package |
+| `nvim` | `nvim`, `tree-sitter-cli`, and the `nvim` package |
 | `claude` | `claude`, `node`, `ccstatusline`, `claude-swap` |
-| `full` | `claude`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
+| `full` | `claude`, `zellij`, and `nvim`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
 | `windows` | `windows-setup`, which only runs under WSL2 |
 | `nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
 | `arch` | The `pacman` package, for `~/.config/pacman/makepkg.conf` |
@@ -188,6 +191,8 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 | `cargo` | `build = "source"` and `cargo-clean-all` with its weekly timer (see [The cargo preset](#the-cargo-preset)) |
 
 `full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through Windows Alacritty at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running winget or PowerShell.
+
+`zellij` extends `zsh` because Zellij opens zsh in its panes and `.zshrc` is what starts it. Configs in `base` can't assume `zsh`, `zellij`, or `nvim`. `.zshenv` and `.bashrc` set `EDITOR` to the first of `nvim`, `vim`, `vi`, and `nano` on the host, `.gitconfig` sets no `core.editor` so git follows it, and zsh starts Zellij only when it's installed. In the `nvim` package, `zellij-nav.nvim` loads only when `zellij` is on `PATH`.
 
 Use `full` on a full Neovim IDE workstation, `claude` alone on a machine that wants Claude Code without the IDE extras, and neither on servers and shared boxes that only need the shell environment. `full` adds `pwsh`, a roughly 190MB self-contained tarball needed only by the `powershell_es` LSP, and turns on Neovim's heavier Mason LSPs (see [Full-preset LSPs](#full-preset-lsps)).
 
