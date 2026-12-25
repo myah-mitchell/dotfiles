@@ -30,7 +30,6 @@ $env.XDG_STATE_HOME  = ($env.HOME | path join ".local" "state")
 # ── Editors ───────────────────────────────────────────────────────────────────
 $env.EDITOR  = "nvim"
 $env.VISUAL  = "nvim"
-$env.VIMRUNTIME = ($env.HOME | path join ".local" "share" "nvim" "runtime")
 $env.MANPAGER = "sh -c 'col -bx | bat -l man -p'"
 
 # ── Diff / Git ────────────────────────────────────────────────────────────────

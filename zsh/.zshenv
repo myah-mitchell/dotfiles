@@ -23,7 +23,6 @@ export XDG_STATE_HOME="$HOME/.local/state"
 # ── Editors ───────────────────────────────────────────────────────────────────
 export EDITOR="nvim"
 export VISUAL="nvim"
-export VIMRUNTIME="$HOME/.local/share/nvim/runtime"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # ── Diff / Git ────────────────────────────────────────────────────────────────
