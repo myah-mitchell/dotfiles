@@ -1,3 +1,119 @@
 {
-    "telemetry.telemetryLevel": "off"
+    // Theme and fonts
+    "window.autoDetectColorScheme": true,
+    "workbench.colorTheme": "Catppuccin Frappé",
+    "workbench.preferredDarkColorTheme": "Catppuccin Frappé",
+    "workbench.preferredLightColorTheme": "Catppuccin Latte",
+    "workbench.iconTheme": "catppuccin-frappe",
+    "editor.fontFamily": "'JetBrainsMono Nerd Font Mono'",
+    "editor.fontLigatures": true,
+    "editor.allowVariableFonts": false,
+    "terminal.integrated.fontLigatures.enabled": true,
+
+    // Window and layout
+    "window.commandCenter": false,
+    "window.controlsStyle": "custom",
+    "window.customTitleBarVisibility": "windowed",
+    "window.density.editorTabHeight": "compact",
+    "window.density.layout": "compact",
+    "window.enableMenuBarMnemonics": false,
+    "window.menuBarVisibility": "compact",
+    "window.title": "${rootName}${separator}${activeEditorShort} ${dirty}",
+    "workbench.activityBar.compact": true,
+    "workbench.activityBar.location": "top",
+    "workbench.layoutControl.type": "toggles",
+    "workbench.statusBar.visible": false,
+    "workbench.tips.enabled": false,
+    "workbench.view.alwaysShowHeaderActions": true,
+    "zenMode.fullScreen": false,
+
+    // Editor and explorer
+    "editor.lineNumbers": "on",
+    "editor.renderWhitespace": "all",
+    "diffEditor.hideUnchangedRegions.enabled": true,
+    "explorer.confirmDragAndDrop": false,
+
+    // Markdown
+    "[markdown]": {
+        "diffEditor.ignoreTrimWhitespace": false
+    },
+    "workbench.diffEditorAssociations": {
+        "*.md": "default"
+    },
+    "workbench.editorAssociations": {
+        "*.md": "vscode.markdown.preview.editor"
+    },
+    "markdown.extension.toc.levels": "2..2",
+    "markdown.extension.toc.omittedFromToc": {},
+    // Markdown All in One rewrites any list it takes for a table of
+    // contents on every save. The docs keep theirs hand-maintained.
+    "markdown.extension.toc.updateOnSave": false,
+
+    // Git
+    "git.autofetch": true,
+    "git.confirmSync": false,
+    "git.enableSmartCommit": true,
+    "git.replaceTagsWhenPull": true,
+
+    // Vim
+    "vim.leader": "<Space>",
+    "vim.hlsearch": true,
+    "vim.useSystemClipboard": true,
+    "vim.normalModeKeyBindingsNonRecursive": [
+        // Switch buffers
+        { "before": ["<S-h>"], "commands": [":bprevious"] },
+        { "before": ["<S-l>"], "commands": [":bnext"] },
+        // Split
+        { "before": ["leader", "\\"], "commands": [":vsplit"] },
+        { "before": ["leader", "-"], "commands": [":split"] },
+        // Move between panes
+        { "before": ["leader", "h"], "commands": ["workbench.action.focusLeftGroup"] },
+        { "before": ["leader", "j"], "commands": ["workbench.action.focusBelowGroup"] },
+        { "before": ["leader", "k"], "commands": ["workbench.action.focusAboveGroup"] },
+        { "before": ["leader", "l"], "commands": ["workbench.action.focusRightGroup"] },
+        // Save, quit, and find files
+        { "before": ["leader", "w"], "commands": [":w!"] },
+        { "before": ["leader", "q"], "commands": [":q"] },
+        { "before": ["leader", "x"], "commands": [":x"] },
+        { "before": ["leader", "f"], "commands": ["workbench.action.quickOpen"] }
+    ],
+    "vim.visualModeKeyBindings": [
+        // Stay in visual mode while indenting
+        { "before": ["<S-tab>"], "commands": ["editor.action.outdentLines"] },
+        { "before": ["<tab>"], "commands": ["editor.action.indentLines"] },
+        // Toggle comments on the selection
+        { "before": ["leader", "c"], "commands": ["editor.action.commentLine"] }
+    ],
+
+    // Containers
+    "containers.commands.composeUp": [
+        {
+            "label": "Compose Up",
+            "template": "${composeCommand} ${configurationFile} up ${detached} ${build}"
+        }
+    ],
+    "dev.containers.defaultFeatures": {},
+
+    // Claude Code and AI
+    "claudeCode.hideOnboarding": true,
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.selectedModel": "opus",
+    "chat.disableAIFeatures": true,
+
+    // Telemetry
+    "telemetry.editStats.enabled": false,
+    "telemetry.feedback.enabled": false,
+    "telemetry.telemetryLevel": "off",
+
+    // Network and remotes
+    "http.systemCertificatesNode": true,
+    "security.allowedUNCHosts": [
+        "wsl.localhost"
+    ],
+    "remote.SSH.enableDynamicForwarding": false,
+    "remote.SSH.enableX11Forwarding": false,
+    // Remote - SSH adds each host it connects to here. Don't commit those.
+    "remote.SSH.remotePlatform": {
+        "*": "linux"
+    }
 }
