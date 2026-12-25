@@ -194,11 +194,12 @@ Keep `host.toml`'s `repo` absolute or `~`-relative. dfutil 0.0.1 accepts a relat
 
 | Preset | `install.sh` flag | Adds |
 | --- | --- | --- |
-| `base` | none | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell` |
+| `base` | none | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell` and `machine-git` |
 | `claude` | `--claude` | `claude`, `node`, `ccstatusline`, `claude-swap` |
 | `full` | `--full` | `claude`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
 | `windows` | `--windows` | `windows-setup`, which only runs under WSL2 |
 | `nushell` | `--nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
+| `machine-git` | none | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). `install.sh` has no equivalent because fleet hosts don't run Claude Code |
 | `cargo` | `--cargo` | `build = "source"`, `rustup`, and `cargo-clean-all` with its weekly timer |
 
 `full` lists `windows-setup` directly instead of extending `windows`, because `--full` implies `--windows` and the tool's `when = { wsl = true }` makes it a no-op elsewhere.
@@ -573,6 +574,18 @@ The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal
 - `link` takes project names from the entry's `##` headings, which is why an entry can have no other `##` headings. It never moves a link to an older entry, so writing a missed day is safe.
 
 `tests/test_journal.py` covers both; run it with `python3 -m unittest discover tests`. No CI job runs it.
+
+### Git identity for Claude sessions
+
+`claude/.claude/settings.json` sets `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, and `GIT_CONFIG_VALUE_0` in its `env`, which makes every git command Claude runs include `~/.config/git/machine.gitconfig`. Only the opt-in `machine-git` preset deploys that file, from the `machine-git` package. git skips a missing include file without an error, so on a machine without the preset, Claude's git behaves exactly like the user's.
+
+The preset is opt-in because the file turns on `commit.gpgsign`, and signing fails on a machine without the key. Its `machine-signing-key` tool runs `scripts/machine-signing-key.sh`, which creates `~/.ssh/id_ed25519_machine_signing` with no passphrase if it's missing, rewrites `~/.config/git/machine-allowed-signers` from it, and prints the public key to add to GitHub as a signing key. It never replaces an existing key, and uninstalling leaves the key in place. The token is never in the repo: log in with `GH_CONFIG_DIR=~/.config/gh-machine gh auth login` once per machine.
+
+The preset installs gh, and `machine-signing-key` requires it, so gh is there for the login. The credential helper calls gh by name because dfutil links it into `~/.local/bin`, not `/usr/bin`.
+
+On a machine that has it, the file signs Claude's commits with that machine's own SSH key. It also rewrites GitHub SSH URLs to HTTPS and points git's credential helper at a separate gh login (`GH_CONFIG_DIR=~/.config/gh-machine`) holding the machine's fine-grained token, limited to chosen repos. The user's own terminal never loads it, so the user's commits and pushes keep their own keys.
+
+The values sit in command-line scope, which beats `~/.gitconfig`, so `machine.gitconfig` can override global settings such as the credential helper. The `~` in the path is expanded by git, not by Claude Code, so the committed value stays machine-independent.
 
 ### Multi-account switching
 
