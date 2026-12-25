@@ -10,6 +10,14 @@ presets = ["base"]
 shells = ["zsh"]
 palette = "mocha"
 
+# Strings that must never be committed here. Only the names are in the repo: set
+# each value on a host with `dfutil var set`, which writes it to host.toml. The
+# hook from `dfutil hook install` then blocks commits that add one.
+[vars]
+private_domain = { description = "Internal domain", secret = true }
+private_subnet = { description = "Start of internal IP addresses", secret = true }
+private_username = { description = "Local username", secret = true }
+
 # ── Packages ─────────────────────────────────────────────────────────────────
 # The `bin` package is left out on purpose. It is install.sh's own download
 # target, and dfutil keeps tools under its own directories.
@@ -61,6 +69,9 @@ description = "Claude Code settings, hooks, skills, global CLAUDE.md"
 
 [packages.ccstatusline]
 description = "ccstatusline layout"
+
+[packages.vscode]
+description = "Visual Studio Code user settings"
 
 [packages.nushell]
 description = "Nushell config"
@@ -701,6 +712,7 @@ packages = [
   "alacritty",
   "claude",
   "ccstatusline",
+  "vscode",
 ]
 
 [presets.claude]

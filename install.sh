@@ -1986,6 +1986,7 @@ fi # end --link / skip downloads
 PACKAGES=(
   bin bash zsh starship zellij nvim
   git ripgrep bat yazi atuin lazygit tealdeer ssh alacritty claude ccstatusline
+  vscode
 )
 # nushell is the one package deployed conditionally rather than always: its
 # config is inert clutter on a machine that never asked for nu (unlike e.g.
