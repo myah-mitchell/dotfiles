@@ -177,7 +177,7 @@ A file ending in `.tmpl` is rendered with this host's variables and palette, and
 | Path | Holds |
 | --- | --- |
 | `dfutil.toml` | Tools, pins, packages, and presets |
-| `palettes/` | Catppuccin Mocha and Latte color names for templates. `dfutil palette set latte` recolors the templated files only |
+| `palettes/` | The color names of the four Catppuccin flavors, for templates. `dfutil palette set catppuccin-latte` recolors the templated files only |
 | `scripts/` | Install helpers that dfutil's script tools run, plus `yubikey-ssh-keys.sh` |
 | `.github/` | The weekly workflow that opens a PR when a pinned version falls behind upstream |
 
