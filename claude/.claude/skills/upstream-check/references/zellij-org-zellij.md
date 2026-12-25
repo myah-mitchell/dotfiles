@@ -111,6 +111,8 @@ Test at the tiers the analog uses. For server and plugin API work that usually m
 - Small, self-contained fixes with tests (like #5680) merge unchanged.
 - Several small fixes to the same screen or code path can share one PR, one commit each, with a note offering to split them. #5729 bundled three and merged unchanged.
 - A `CHANGELOG.md` conflict from other PRs landing in `## [Unreleased]` is expected; he resolves it with a merge of `main` before squashing. It isn't a reason to rebase on its own.
+- A PR stacked on another open PR gets merged alone, with the base PR closed as superseded and the CHANGELOG folded into one line linking the merged PR. Give a stacked PR a single line covering both changes, or combine the work into one PR from the start.
+- A PR can sit for weeks without review and then merge unchanged; silence isn't rejection, so don't nudge early.
 - He merges past CI failures he recognizes as unrelated flaky tests, and fixes those separately.
 - A design agreed on Discord before the PR, with a deadline he set, merged quickly and unchanged (#5778, three days). For unreleased plugin API he accepted `#[non_exhaustive]` on option structs with builders, offered as droppable top commits.
 
@@ -125,3 +127,4 @@ Test at the tiers the analog uses. For server and plugin API work that usually m
 | [#5779](https://github.com/zellij-org/zellij/pull/5779) | 2026-10-30 | Plugin-owned server state cleared on every lifecycle end, shared plugins included (`shared.rs` job errors, `report_panic`, `reload_shared_instance`); shared-plugin tests and fixture; `#[ignore]` plugin tests only run under `--ignored` |
 | [#5778](https://github.com/zellij-org/zellij/pull/5778) | 2026-10-30 | None new; merged unchanged. Sharpened: push the CHANGELOG line right after opening, confirm maintainer edits are on. Preference: pre-agreed design merges fast; `#[non_exhaustive]` with builders accepted on unreleased API |
 | [#5924](https://github.com/zellij-org/zellij/pull/5924) | 2026-11-18 | None new; merged unchanged three days after opening (he merged main into the branch first). CHANGELOG line pushed right after opening, kept as written |
+| [#5843](https://github.com/zellij-org/zellij/pull/5843) | 2026-12-18 | Merged unchanged after 5.5 weeks (main merged in). Stacked on #5841, which he closed as superseded; CHANGELOG folded into one line. Preferences: stacked PRs merge as one, silence isn't rejection |
