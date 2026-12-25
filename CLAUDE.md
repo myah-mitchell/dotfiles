@@ -201,8 +201,8 @@ Use `full` on a full Neovim IDE workstation, `claude` alone on a machine that wa
 Each package is a top-level directory with a `[packages.<name>]` entry in `dfutil.toml`, also listed in a preset's `packages`. A new package needs both. dfutil symlinks every file in it to the same path under `$HOME`, one file at a time. A `.tmpl` file links to its rendered copy instead (see [Templates and palettes](#templates-and-palettes)):
 
 ```text
-~/.zshrc                          -> ~/dotfiles/zsh/.zshrc
-~/.config/zsh/aliases.zsh         -> ~/dotfiles/zsh/.config/zsh/aliases.zsh
+~/.zshrc                          -> ~/.dotfiles/zsh/.zshrc
+~/.config/zsh/aliases.zsh         -> ~/.dotfiles/zsh/.config/zsh/aliases.zsh
 ```
 
 - A package can hold a `.linkignore` (one glob per line, `#` comments) listing files not to link. `yazi/.linkignore` excludes `.config/yazi/flavors/*` and `.config/yazi/plugins/*`, which `ya pkg` manages at runtime (yazi's `post_install` runs `scripts/yazi-packages.sh`).
