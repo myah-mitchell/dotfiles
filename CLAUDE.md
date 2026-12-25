@@ -19,6 +19,7 @@ This file is for Claude Code sessions working in this dotfiles repo. It records 
 - [Theme](#theme)
 - [Plugin risk notes](#plugin-risk-notes)
 - [Pinned-version checks](#pinned-version-checks)
+- [Keeping private strings out of the repo](#keeping-private-strings-out-of-the-repo)
 - [SSH: YubiKey resident key retrieval](#ssh-yubikey-resident-key-retrieval)
 
 ## Zellij mode architecture
@@ -177,11 +178,13 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 
 | Preset | Adds |
 | --- | --- |
-| `base` | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell` |
+| `base` | `dfutil` itself, core and CLI tools, Zellij and zsh plugins, themes, the Nerd Font on native Linux, `ssh-dirs`, and every package except `nushell`, `pacman`, and `machine-git` |
 | `claude` | `claude`, `node`, `ccstatusline`, `claude-swap` |
 | `full` | `claude`, plus `pwsh`, the `full-marker` tool, and `windows-setup` |
 | `windows` | `windows-setup`, which only runs under WSL2 |
 | `nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
+| `arch` | The `pacman` package, for `~/.config/pacman/makepkg.conf` |
+| `machine-git` | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)) |
 | `cargo` | `build = "source"` and `cargo-clean-all` with its weekly timer (see [The cargo preset](#the-cargo-preset)) |
 
 `full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through Windows Alacritty at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running winget or PowerShell.
@@ -467,6 +470,29 @@ Known gaps:
 - A pane started with plain `command claude`, or before the wrapper existed, saves as plain `claude` and resurrects as a new session.
 - The wrapper's subcommand list mirrors `claude --help`. A new subcommand missing from it gets `--session-id` prepended and may fail; add it to the first `case` in the wrapper.
 
+### Work journal
+
+The `journal-entry` skill writes one Markdown file per day to `~/.local/journal/<year>/<month>/<day>.md`, with a `##` section for each project worked on in Claude Code that day. `current/journal-entry` there is a symlink to the newest entry, and `current/project-<name>` to the newest entry with a section for that project. The journal lives outside every repo and is never committed.
+
+The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal.py` does the two parts that must be exact:
+
+- `gather` reads the day's sessions from the transcripts in `~/.claude/projects/` and groups them by project. A project is the main repo's directory name, so worktrees and subdirectories fold together, and sessions outside a git repo become `misc`. It depends on the layout of transcript records, which Claude Code doesn't document as stable. If a Claude Code update leaves the digest empty or full of non-prompts, check `record_text` and `read_session` against a current transcript first.
+- `link` takes project names from the entry's `##` headings, which is why an entry can have no other `##` headings. It never moves a link to an older entry, so writing a missed day is safe.
+
+`tests/test_journal.py` covers both; run it with `python3 -m unittest discover tests`. No CI job runs it.
+
+### Git identity for Claude sessions
+
+`claude/.claude/settings.json` sets `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, and `GIT_CONFIG_VALUE_0` in its `env`, which makes every git command Claude runs include `~/.config/git/machine.gitconfig`. Only the opt-in `machine-git` preset deploys that file, from the `machine-git` package. git skips a missing include file without an error, so on a machine without the preset, Claude's git behaves exactly like the user's.
+
+The preset is opt-in because the file turns on `commit.gpgsign`, and signing fails on a machine without the key. Its `machine-signing-key` tool runs `scripts/machine-signing-key.sh`, which creates `~/.ssh/id_ed25519_machine_signing` with no passphrase if it's missing, rewrites `~/.config/git/machine-allowed-signers` from it, and prints the public key to add to GitHub as a signing key. It never replaces an existing key, and uninstalling leaves the key in place. The token is never in the repo: log in with `GH_CONFIG_DIR=~/.config/gh-machine gh auth login` once per machine.
+
+The preset installs gh, and `machine-signing-key` requires it, so gh is there for the login. The credential helper calls gh by name because dfutil links it into `~/.local/bin`, not `/usr/bin`.
+
+On a machine that has it, the file signs Claude's commits with that machine's own SSH key. It also rewrites GitHub SSH URLs to HTTPS and points git's credential helper at a separate gh login (`GH_CONFIG_DIR=~/.config/gh-machine`) holding the machine's fine-grained token, limited to chosen repos. The user's own terminal never loads it, so the user's commits and pushes keep their own keys.
+
+The values sit in command-line scope, which beats `~/.gitconfig`, so `machine.gitconfig` can override global settings such as the credential helper. The `~` in the path is expanded by git, not by Claude Code, so the committed value stays machine-independent.
+
 ### Multi-account switching
 
 `realiti4/claude-swap` (PyPI, CLI `cswap` or `claude-swap`) lets several Claude accounts share one machine and rotates between them, manually or automatically, before a rate limit hits. It isn't a dfutil package: it owns its own config and credential storage (the OS keychain where available, otherwise `0600` files mirroring Claude Code's layout).
@@ -519,6 +545,21 @@ The script then rewrites the pin in `dfutil.toml`, touching only the `pin`, `ins
 Each PR carries a review note: for a Zellij plugin, re-check its `request_permission()` scopes against the tool's `post_install` list in `dfutil.toml`. Below the note are the upstream release notes for every release since the old pin, with `@mentions` turned into code spans and every GitHub link and `#123` or `owner/repo#123` ref sent through `redirect.github.com`. The repo is public, so a direct link or qualified ref would add a "mentioned this" entry to the upstream issue's timeline, and only GitHub Support can remove one. The PRs are for review, never auto-merged.
 
 The workflow needs the repo setting *Allow GitHub Actions to create pull requests* (under *Settings > Actions > General*). Without it, the `peter-evans/create-pull-request` step can't open the PR, even though the bump commit succeeds.
+
+## Keeping private strings out of the repo
+
+This repo is public. `dfutil.toml` declares `private_domain`, `private_subnet`, and `private_username` as secret variables, with no values. Each host's values live in `~/.config/dfutil/host.toml`, outside the repo. Set them, then install the hook:
+
+```bash
+dfutil var set private_domain <domain>
+dfutil var set private_subnet <subnet-prefix>
+dfutil var set private_username <username>
+dfutil hook install
+```
+
+The pre-commit hook blocks a commit whose added lines contain one of the values, and names the file and variable without printing the value. It matches case exactly, and doesn't check file names or commit messages. A host with no values set checks nothing, and `dfutil hook install` covers only the checkout in `host.toml`'s `repo`, so copy `.git/hooks/pre-commit` to any other clone.
+
+Private SSH rules go in `~/.ssh/config.local`, which `ssh/.ssh/config` includes and the repo doesn't track. VS Code's Remote - SSH extension writes each host it connects to into the tracked `settings.json`; discard those lines, since the `*` entry already covers them.
 
 ## SSH: YubiKey resident key retrieval
 

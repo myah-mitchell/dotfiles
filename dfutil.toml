@@ -10,6 +10,14 @@ shells = ["zsh"]
 palette = "mocha"
 build_requires = ["rustup"]
 
+# Strings that must never be committed here. Only the names are in the repo: set
+# each value on a host with `dfutil var set`, which writes it to host.toml. The
+# hook from `dfutil hook install` then blocks commits that add one.
+[vars]
+private_domain = { description = "Internal domain", secret = true }
+private_subnet = { description = "Start of internal IP addresses", secret = true }
+private_username = { description = "Local username", secret = true }
+
 # ── Packages ─────────────────────────────────────────────────────────────────
 
 [packages.bash]
@@ -60,8 +68,17 @@ description = "Claude Code settings, hooks, skills, global CLAUDE.md"
 [packages.ccstatusline]
 description = "ccstatusline layout"
 
+[packages.vscode]
+description = "Visual Studio Code user settings"
+
 [packages.nushell]
 description = "Nushell config"
+
+[packages.pacman]
+description = "makepkg overrides for Arch hosts"
+
+[packages.machine-git]
+description = "Git settings Claude sessions load: signing key and scoped token"
 
 # ── Core tools ───────────────────────────────────────────────────────────────
 # dfutil manages its own binary, so `dfutil update` keeps it current. It can't
@@ -573,6 +590,25 @@ kind = "script"
 install = "mkdir -p \"$HOME/.ssh/sockets\" && chmod 700 \"$HOME/.ssh\" \"$HOME/.ssh/sockets\""
 version = "echo dirs"
 
+# Holds the machine's GitHub token and serves it to git as a credential helper
+# (see machine-git/.config/git/machine.gitconfig).
+[tools.gh]
+description = "GitHub CLI"
+category = "git"
+repo = "cli/cli"
+assets.linux-x86_64 = "gh_*_linux_amd64.tar.gz"
+assets.linux-aarch64 = "gh_*_linux_arm64.tar.gz"
+
+# Signs Claude's commits on this machine. It never replaces an existing key,
+# and uninstalling leaves the key in place, since GitHub holds its public half.
+[tools.machine-signing-key]
+description = "Per-machine key that signs Claude's commits"
+category = "system"
+kind = "script"
+install = "sh scripts/machine-signing-key.sh"
+version = "echo key"
+requires = ["ssh-dirs", "gh"]
+
 # ── WSL2 ─────────────────────────────────────────────────────────────────────
 [tools.windows-setup]
 description = "Alacritty, font, and config link on the Windows side"
@@ -681,6 +717,7 @@ packages = [
   "alacritty",
   "claude",
   "ccstatusline",
+  "vscode",
 ]
 
 [presets.claude]
@@ -702,6 +739,15 @@ description = "Nushell as a secondary shell"
 tools = ["nu", "nushell-extras"]
 packages = ["nushell"]
 shells = ["nushell"]
+
+[presets.arch]
+description = "Arch Linux hosts: makepkg settings"
+packages = ["pacman"]
+
+[presets.machine-git]
+description = "Claude signs with a per-machine key and pushes with a scoped token"
+tools = ["gh", "machine-signing-key"]
+packages = ["machine-git"]
 
 [presets.cargo]
 description = "Build Rust tools from source, and clean stale target dirs weekly"
