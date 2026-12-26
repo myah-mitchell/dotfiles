@@ -124,13 +124,26 @@ Draft a plan to reach the goal and save it as `task-plan.md` in the same session
 - Before writing or editing any Markdown documentation (README, `docs/` pages, ADRs, runbooks), load the `doc-standards` skill and follow it. It doesn't cover inline comments or docstrings.
 - Write every piece of documentation (inline comments, docstrings, README/ADR updates) as if the reader is seeing this function/module/feature for the first time. Explain what it does and why on its own terms. Don't write it as a diff or changelog narrating what it used to do or how it differs from a prior version.
 - Don't reference removed or superseded code in documentation (e.g. "replaces the old X", "unlike the previous approach") unless there's a strong, specific reason the reader needs that history to understand or safely use the current code. Default to omitting it.
-- Commit locally at logical, clean breakpoints, without going through `/create-commits` or asking first: each commit should represent one coherent step. Messages follow the global `CLAUDE.md` *Git* format (or the repo's documented convention), and the user reviews every commit at `/push-changes` before anything is pushed. Don't let uncommitted work pile up across multiple unrelated changes. Commits stay local: never push to the remote or open an MR unless the user explicitly asks for that. Stage explicit paths rather than `git add -A`/`git add .`, so the session docs folder (Step 4) stays out of these commits.
+- Commit locally at logical, clean breakpoints, without going through `/create-commits` or asking first: each commit should represent one coherent step. Messages follow the *Git* format in the global instructions in `~/.claude/rules/global.md` (or the repo's documented convention), and the user reviews every commit at `/push-changes` before anything is pushed. Don't let uncommitted work pile up across multiple unrelated changes. Commits stay local: never push to the remote or open an MR unless the user explicitly asks for that. Stage explicit paths rather than `git add -A`/`git add .`, so the session docs folder (Step 4) stays out of these commits.
 - Keep the plan (`task-plan.md`) alive and current: check off completed items, and add new items as you discover them. The plan should reflect reality at all times, not just your initial guess.
 - Keep logging every incoming prompt to `task-prompts.md` (Step 4) as the session continues; this doesn't stop once work starts.
 - If you hit a genuine fork in the road with no clearly correct answer (a real design tradeoff, not something you could reasonably decide yourself), ask the user rather than guessing and hoping.
 - Be efficient with your own resource use: don't loop over reasoning you've already settled, and don't let context balloon unmanaged. Watch your own context usage as the session goes, and if it's getting large (roughly 250k tokens or more) run `/compact` proactively rather than waiting to be forced into it. This workflow already externalizes the load-bearing state (`task-plan.md`, `task-requirements.md`) to files specifically so a compaction's lossy summary doesn't lose anything that matters; re-read those files after compacting to confirm you're still working from the current plan.
 - Prefer delegating self-contained side-work (codebase exploration, log/output digging, research that produces a lot of intermediate noise you won't need verbatim) to a sub-agent rather than doing it inline, since each one gets its own separate context window. When you spawn one, note a rough time/effort estimate, and check in on any that runs noticeably longer than estimated, since it may be stuck in a loop rather than doing productive work, and should be redirected or stopped rather than left running indefinitely.
 - Size every sub-agent to its job (see "Sub-agent model and effort" below) instead of letting it inherit the main session's model and effort.
+
+### Bug fixes: failing test first
+
+When the task fixes a bug, reproduce it in a test before changing any of the code under repair:
+
+1. Write an automated test that exercises the bug through the same path a user or caller hits, using the project's existing test framework and helpers.
+2. Run it and confirm it fails, and that it fails because of the bug: read the failure output and check that it shows the wrong behavior being fixed, not a typo, a missing import, or a broken fixture. A test that fails for the wrong reason proves nothing when it later passes.
+3. Fix the bug without editing the test. If the test turns out to be wrong, fix the test, then go back to step 2 and watch it fail again before continuing.
+4. Run the new test and confirm it passes, then run the rest of the suite to confirm nothing else broke.
+
+Record both runs (the failure before the fix and the pass after it) in `task-plan.md`, and commit the test together with the fix so no commit leaves the suite failing.
+
+If the bug can't be reproduced in an automated test at a reasonable cost (a timing race, a hardware or UI dependency, a project with no test framework), reproduce it by hand first, note the exact steps and the observed result in `task-plan.md`, then repeat those same steps after the fix. Say in the final report that the fix has no automated regression test and why. For a task that mixes a bug fix with other work, this applies to the bug-fix part only.
 
 ### Sub-agent model and effort
 
@@ -148,6 +161,8 @@ Adjust from there by judgment: bump a tier up when a cheaper agent's first attem
 ## Step 8: Test the code (only if code was written)
 
 Test the code you wrote. Prefer running the project's existing test suite/tooling over inventing a new one-off method to verify behavior.
+
+For a bug fix, the regression test was written and seen failing in Step 7 (*Bug fixes: failing test first*). Here, confirm it now passes along with the rest of the suite. If that step was skipped, don't backfill a test against the fixed code and call it verified: stash or revert the fix, watch the test fail, then restore the fix.
 
 If testing requires running a dev server or other long-lived process, start it in a way that captures its exact PID (e.g. `command & echo $!`, or record the PID from the job control output), and stop it afterward with `kill <pid>` targeted at that exact PID. Never use a broad pattern-matching kill like `pkill -f <pattern>`: this is a multi-worktree box, so a broad pattern can match and kill processes belonging to other worktrees or sessions, not just the one you started.
 

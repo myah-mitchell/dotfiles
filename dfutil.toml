@@ -66,7 +66,8 @@ description = "ssh config"
 description = "Alacritty config"
 
 [packages.claude]
-description = "Claude Code settings, hooks, skills, global CLAUDE.md"
+description = "Claude Code settings, hooks, skills, global instructions"
+target = ".claude"
 
 [packages.ccstatusline]
 description = "ccstatusline layout"

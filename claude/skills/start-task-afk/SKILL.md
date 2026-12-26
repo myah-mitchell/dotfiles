@@ -33,6 +33,7 @@ Anywhere after the clarification phase that the base skill tells you to ask the 
 | Step 3: something already exists at `$WORKTREE_PATH` | Flag it first | Leave it untouched; pick a new branch name with a short distinguishing suffix and use that |
 | Step 3: `--relative-paths` unsupported (git older than 2.48) | Tell the user | Drop the flag and continue |
 | Step 7: a genuine fork in the road | Ask the user | Choose the more reversible option that still meets the requirements |
+| Step 7: a bug can't be reproduced in a failing test | Reproduce by hand and say so in the final report | The same, and log in `task-decisions.md` what was tried and why no automated test was possible |
 | Step 8: no CI test job exists for this kind of code | Flag it | Still write the tests so they run locally; don't add CI configuration that wasn't asked for |
 | Step 9: a requirement turns out wrong or impossible | Flag it | Meet the closest achievable version, and mark that requirement as not-met with the reason in the self-grade |
 | Anything destructive or outward-facing (deleting files you didn't create, touching other worktrees, pushing, opening an MR) | Confirm first | Don't do it; record what you would have needed in the log |

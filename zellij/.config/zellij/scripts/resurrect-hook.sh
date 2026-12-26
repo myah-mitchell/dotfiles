@@ -27,7 +27,7 @@ id=$(printf '%s\n' "$RESURRECT_COMMAND" |
 
 if [ -n "$id" ]; then
   # /clear and /resume switch sessions without changing argv; the Claude Code
-  # SessionStart hook (claude/.claude/scripts/claude-resurrect-map.py) records
+  # SessionStart hook (claude/scripts/claude-resurrect-map.py) records
   # the pane's current session under the argv ID.
   id=$(printf '%s' "$id" | tr 'A-F' 'a-f')
   map="${XDG_STATE_HOME:-$HOME/.local/state}/claude-resurrect/$id"

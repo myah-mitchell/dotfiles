@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT_PATH = Path(__file__).resolve().parent.parent / "claude/.claude/skills/journal-entry/scripts/journal.py"
+SCRIPT_PATH = Path(__file__).resolve().parent.parent / "claude/skills/journal-entry/scripts/journal.py"
 # Importing the script would otherwise leave a __pycache__ beside it, inside a
 # directory that is deployed into ~/.claude.
 sys.dont_write_bytecode = True
