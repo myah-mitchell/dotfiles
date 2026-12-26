@@ -132,6 +132,19 @@ Draft a plan to reach the goal and save it as `task-plan.md` in the same session
 - Prefer delegating self-contained side-work (codebase exploration, log/output digging, research that produces a lot of intermediate noise you won't need verbatim) to a sub-agent rather than doing it inline, since each one gets its own separate context window. When you spawn one, note a rough time/effort estimate, and check in on any that runs noticeably longer than estimated, since it may be stuck in a loop rather than doing productive work, and should be redirected or stopped rather than left running indefinitely.
 - Size every sub-agent to its job (see "Sub-agent model and effort" below) instead of letting it inherit the main session's model and effort.
 
+### Bug fixes: failing test first
+
+When the task fixes a bug, reproduce it in a test before changing any of the code under repair:
+
+1. Write an automated test that exercises the bug through the same path a user or caller hits, using the project's existing test framework and helpers.
+2. Run it and confirm it fails, and that it fails because of the bug: read the failure output and check that it shows the wrong behavior being fixed, not a typo, a missing import, or a broken fixture. A test that fails for the wrong reason proves nothing when it later passes.
+3. Fix the bug without editing the test. If the test turns out to be wrong, fix the test, then go back to step 2 and watch it fail again before continuing.
+4. Run the new test and confirm it passes, then run the rest of the suite to confirm nothing else broke.
+
+Record both runs (the failure before the fix and the pass after it) in `task-plan.md`, and commit the test together with the fix so no commit leaves the suite failing.
+
+If the bug can't be reproduced in an automated test at a reasonable cost (a timing race, a hardware or UI dependency, a project with no test framework), reproduce it by hand first, note the exact steps and the observed result in `task-plan.md`, then repeat those same steps after the fix. Say in the final report that the fix has no automated regression test and why. For a task that mixes a bug fix with other work, this applies to the bug-fix part only.
+
 ### Sub-agent model and effort
 
 This skill explicitly authorizes choosing a sub-agent's model and reasoning effort per job: pass `model` and `effort` on every Agent call. Left unset, a sub-agent runs on the main session's model, which wastes a top-tier model on grep work. Pick the cheapest tier that can do the job well:
@@ -148,6 +161,8 @@ Adjust from there by judgment: bump a tier up when a cheaper agent's first attem
 ## Step 8: Test the code (only if code was written)
 
 Test the code you wrote. Prefer running the project's existing test suite/tooling over inventing a new one-off method to verify behavior.
+
+For a bug fix, the regression test was written and seen failing in Step 7 (*Bug fixes: failing test first*). Here, confirm it now passes along with the rest of the suite. If that step was skipped, don't backfill a test against the fixed code and call it verified: stash or revert the fix, watch the test fail, then restore the fix.
 
 If testing requires running a dev server or other long-lived process, start it in a way that captures its exact PID (e.g. `command & echo $!`, or record the PID from the job control output), and stop it afterward with `kill <pid>` targeted at that exact PID. Never use a broad pattern-matching kill like `pkill -f <pattern>`: this is a multi-worktree box, so a broad pattern can match and kill processes belonging to other worktrees or sessions, not just the one you started.
 
