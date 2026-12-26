@@ -231,7 +231,7 @@ sudo() {
 # ── claude: pin a session ID so Zellij resurrection can resume it ────────────
 # A new interactive session gets `--session-id <uuid>`, which puts the ID in
 # the process argv where Zellij's command discovery sees it. The
-# post_command_discovery_hook (zellij/.config/zellij/scripts/resurrect-hook.sh)
+# post_command_discovery_hook (zellij/scripts/resurrect-hook.sh)
 # then saves the pane as `claude --resume <uuid>`. Left alone: subcommands,
 # print mode, anything that already picks a session, and help/version.
 claude() {

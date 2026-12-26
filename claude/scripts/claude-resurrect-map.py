@@ -3,7 +3,7 @@
 """Tracks which conversation a Claude Code pane is on, for Zellij resurrection.
 
 Registered as the `SessionStart` hook in claude/settings.json. Zellij's
-post_command_discovery_hook (zellij/.config/zellij/scripts/resurrect-hook.sh)
+post_command_discovery_hook (zellij/scripts/resurrect-hook.sh)
 only sees a pane's argv, so it can only resume the session ID the `claude`
 process was started with (`--session-id <uuid>` from the zsh wrapper, or
 `--resume <uuid>` after a resurrection). `/clear` and `/resume` switch to a

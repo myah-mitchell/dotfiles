@@ -165,16 +165,18 @@ A host that ran `install.sh` switches to dfutil in place. dfutil refuses to over
 
 ## Layout
 
-Each top-level directory with a `[packages.<name>]` entry in `dfutil.toml` is a package. dfutil links every file in it to the same path under `$HOME`:
+Each top-level directory with a `[packages.<name>]` entry in `dfutil.toml` is a package. dfutil links every file in it to the same path under `$HOME`, or under the package's `target` directory when its entry sets one:
 
 ```text
 zsh/.zshrc                      -> ~/.zshrc
 zsh/.config/zsh/aliases.zsh     -> ~/.config/zsh/aliases.zsh
-zellij/.config/zellij/          -> ~/.config/zellij/
-nvim/.config/nvim/              -> ~/.config/nvim/
 git/.gitconfig                  -> ~/.gitconfig
-ssh/.ssh/config                 -> ~/.ssh/config
+zellij/config.kdl.tmpl          -> ~/.config/zellij/config.kdl
+nvim/init.lua                   -> ~/.config/nvim/init.lua
+ssh/config                      -> ~/.ssh/config
 ```
+
+A package whose files all belong in one directory sets `target` and keeps them at its top level, as `zellij`, `nvim`, and `ssh` do here. The `zsh` and `git` packages set none, because their files go to more than one place.
 
 A file ending in `.tmpl` is rendered with this host's variables and palette, and the rendered copy is linked without the suffix. A package's `.linkignore` lists files that aren't linked, one glob per line.
 

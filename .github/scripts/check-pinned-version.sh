@@ -162,7 +162,7 @@ case "$ROLE" in
 esac
 
 if [[ "$PACKAGE" == "ccstatusline" && "$old_version" != "$new_version" ]]; then
-  settings_json="ccstatusline/.config/ccstatusline/settings.json"
+  settings_json="ccstatusline/settings.json"
   jq --arg v "$new_version" '.installation.installedVersion = $v' "$settings_json" > "${settings_json}.tmp"
   mv "${settings_json}.tmp" "$settings_json"
   review_note="${review_note} Also updated the mirrored installation.installedVersion in ${settings_json} to match."

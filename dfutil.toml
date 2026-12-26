@@ -31,39 +31,50 @@ description = "zsh startup files"
 
 [packages.starship]
 description = "Prompt config (templated from the palette)"
+target = ".config"
 
 [packages.zellij]
 description = "Zellij config (config.kdl is templated)"
+target = ".config/zellij"
 
 [packages.nvim]
 description = "Neovim (LazyVim) config"
+target = ".config/nvim"
 
 [packages.git]
 description = "git config and delta/difftastic setup"
 
 [packages.ripgrep]
 description = "ripgrep config"
+target = ".config/ripgrep"
 
 [packages.bat]
 description = "bat config"
+target = ".config/bat"
 
 [packages.yazi]
 description = "yazi config"
+target = ".config/yazi"
 
 [packages.atuin]
 description = "atuin config"
+target = ".config/atuin"
 
 [packages.lazygit]
 description = "lazygit config"
+target = ".config/lazygit"
 
 [packages.tealdeer]
 description = "tealdeer config"
+target = ".config/tealdeer"
 
 [packages.ssh]
 description = "ssh config"
+target = ".ssh"
 
 [packages.alacritty]
 description = "Alacritty config"
+target = ".config/alacritty"
 
 [packages.claude]
 description = "Claude Code settings, hooks, skills, global instructions"
@@ -71,18 +82,23 @@ target = ".claude"
 
 [packages.ccstatusline]
 description = "ccstatusline layout"
+target = ".config/ccstatusline"
 
 [packages.vscode]
 description = "Visual Studio Code user settings"
+target = ".config/Code/User"
 
 [packages.nushell]
 description = "Nushell config"
+target = ".config/nushell"
 
 [packages.pacman]
 description = "makepkg overrides for Arch hosts"
+target = ".config/pacman"
 
 [packages.machine-git]
 description = "Git settings Claude sessions load: signing key and scoped token"
+target = ".config/git"
 
 # ── Core tools ───────────────────────────────────────────────────────────────
 # dfutil manages its own binary, so `dfutil update` keeps it current. It can't
@@ -549,7 +565,7 @@ category = "claude"
 kind = "npm"
 pin = "2.2.34"
 requires = ["node"]
-# Keep installation.installedVersion in ccstatusline/.config/ccstatusline/settings.json
+# Keep installation.installedVersion in ccstatusline/settings.json
 # in step with this pin.
 
 [tools.claude-swap]
@@ -577,7 +593,7 @@ install = "mkdir -p \"$HOME/.local/state/dotfiles\" && touch \"$HOME/.local/stat
 version = "echo marker"
 uninstall = "rm -f \"$HOME/.local/state/dotfiles/full-install\""
 
-# ssh/.ssh/config multiplexes through ControlPath ~/.ssh/sockets, and ssh
+# ssh/config multiplexes through ControlPath ~/.ssh/sockets, and ssh
 # fails to connect when that directory is missing.
 [tools.ssh-dirs]
 description = "~/.ssh and the ~/.ssh/sockets ControlPath directory"
@@ -587,7 +603,7 @@ install = "mkdir -p \"$HOME/.ssh/sockets\" && chmod 700 \"$HOME/.ssh\" \"$HOME/.
 version = "echo dirs"
 
 # Holds the machine's GitHub token and serves it to git as a credential helper
-# (see machine-git/.config/git/machine.gitconfig).
+# (see machine-git/machine.gitconfig).
 [tools.gh]
 description = "GitHub CLI"
 category = "git"

@@ -3,10 +3,10 @@
 /bin/
 
 # SSH keys and sockets (never commit)
-ssh/.ssh/id_*
-ssh/.ssh/*.pub
-ssh/.ssh/known_hosts
-ssh/.ssh/sockets/
+ssh/id_*
+ssh/*.pub
+ssh/known_hosts
+ssh/sockets/
 
 # Editor swap/undo files
 *.swp
@@ -21,15 +21,15 @@ ssh/.ssh/sockets/
 
 # Secret env vars (tokens, API keys; never commit)
 zsh/.config/zsh/secrets.zsh
-nushell/.config/nushell/secrets.nu
+nushell/secrets.nu
 
 # Yazi packages installed by `ya pkg`: managed at runtime, not committed
-yazi/.config/yazi/flavors/
-yazi/.config/yazi/plugins/
-yazi/.config/yazi/package.toml
+yazi/flavors/
+yazi/plugins/
+yazi/package.toml
 
 # NVim files
-nvim/.config/nvim/lazy-lock.json
+nvim/lazy-lock.json
 
 # Other
 /.[zc]?[za]?[zd][ze]/
