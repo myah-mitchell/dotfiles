@@ -47,9 +47,12 @@ If the matching CLI is missing or not authenticated, skip to Step 5 (manual fall
 If a CLI is available, draft a title and description rather than creating the MR blind:
 
 - **Title**: the single commit's subject if this branch has exactly one commit ahead of `<default-branch>`, otherwise a short summary of the branch's overall change.
-- **Body**: a bullet list of every commit's subject, oldest first (`git log --reverse --format='- %s' <default-branch>..HEAD`).
+- **Body**, one commit: that commit's body, copied as it is (`git log -1 --format=%b`). If the commit has no body, the MR body is empty.
+- **Body**, several commits: a bullet list of every commit's subject, oldest first (`git log --reverse --format='- %s' <default-branch>..HEAD`), and nothing else.
 
-Show this draft to the user and ask, via a question with options, whether to use it as-is or replace it. The free-text "Other" answer is where a rewritten title/body goes:
+The body is built from the commits, not written fresh. Don't add a summary paragraph, headings, a test plan, a list of changed files, or a reworded version of what the commits already say, and don't expand a commit's bullets into sentences. If the repo has a PR/MR template, fill it in instead, as briefly as it allows.
+
+Show this draft to the user, with the exact title and body in a `text` fence in the reply and again in the question's text, and ask, via a question with options, whether to use it as-is or replace it. The free-text "Other" answer is where a rewritten title/body goes:
 
 - "Use as drafted, create the MR (Recommended)"
 - "Don't create it, just give me the push"

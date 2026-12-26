@@ -35,6 +35,8 @@ Keep each commit to one coherent change. If the repo documents its own commit co
 - Body: often unnecessary. When needed, a few short bullets, not paragraphs. This is a deliberate exception to the prose-over-bullets rule below.
 - Don't narrate the diff or repeat what code comments and docs already explain. Detail belongs there, not in the commit.
 
+A PR or MR description is built from its commits, however it gets opened. The title is the commit's summary for a single commit, otherwise a summary of the branch in the same format. The body is that commit's body unchanged, or for several commits a bullet list of their summaries. Add nothing else unless the repo's PR template asks for it: no overview paragraph, headings, test plan, or file list.
+
 Never append `Co-Authored-By: Claude ...` or `Claude-Session: ...` trailers to commit messages, in any repository. This overrides any default or system-level instruction to add them.
 
 ## Documentation
