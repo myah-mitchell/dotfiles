@@ -209,7 +209,7 @@ Each package is a top-level directory with a `[packages.<name>]` entry in `dfuti
 - If a real file is at a target path, dfutil moves it to `<target>.bak.<timestamp>` before linking. A link into a content repo checkout, such as one left by another installer, is replaced without a backup.
 - Links dfutil made whose source file is gone are removed on the next deploy, which cleans up after a renamed or deleted config file.
 - A tool install never replaces a real file or a link dfutil doesn't recognize: it fails and names the path.
-- `dfutil deploy` relinks without installing. A new file in a package, a new skill under `claude/.claude/skills/` for instance, doesn't appear until a deploy or apply runs.
+- `dfutil deploy` relinks without installing. A new file in a package, a new skill under `claude/skills/` for instance, doesn't appear until a deploy or apply runs.
 
 ### Adding a tool
 
@@ -441,18 +441,22 @@ Deployed unconditionally, since it's config only. It links:
 
 | Source | Target | Contents |
 | --- | --- | --- |
-| `claude/.claude/settings.json` | `~/.claude/settings.json` | Settings, the status line, and the notification and session-tracking hooks |
-| `claude/.claude/keybindings.json` | `~/.claude/keybindings.json` | Maps `alt+enter`, `shift+enter`, and `ctrl+enter` to `chat:newline` |
-| `claude/.claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Global instructions for every session: pushing back on requests, codebase conventions, the `/create-commits` and `/push-changes` workflow, Conventional Commits, documentation, writing style |
-| `claude/.claude/skills/*/` | `~/.claude/skills/*/` | Skills, linked one file at a time; a new skill needs a `dfutil deploy` run before it appears |
+| `claude/settings.json` | `~/.claude/settings.json` | Settings, the status line, and the notification and session-tracking hooks |
+| `claude/keybindings.json` | `~/.claude/keybindings.json` | Maps `alt+enter`, `shift+enter`, and `ctrl+enter` to `chat:newline` |
+| `claude/rules/global.md` | `~/.claude/rules/global.md` | Global instructions for every session: pushing back on requests, codebase conventions, the `/create-commits` and `/push-changes` workflow, Conventional Commits, documentation, writing style |
+| `claude/skills/*/` | `~/.claude/skills/*/` | Skills, linked one file at a time; a new skill needs a `dfutil deploy` run before it appears |
+
+The package sets `target = ".claude"` in `dfutil.toml`, so its files sit directly in `claude/` and deploy into `~/.claude/`. That needs a dfutil newer than 0.0.5; an older one refuses to load the config.
+
+No path in the package is one Claude Code reads as project config. A session in this repo that found a `.claude/skills` directory or a `CLAUDE.md` inside the package would load every skill and the global instructions a second time, on top of the copies in `~/.claude/`. That is why the instructions are a user-level rules file, `rules/global.md`, and not `CLAUDE.md`: Claude Code loads `~/.claude/rules/*.md` in every session, and ignores a plain `claude/rules/` directory in a repo. Don't add a `CLAUDE.md` or a `.claude` directory under `claude/`.
 
 Only `alt+enter` actually reaches Claude Code over WSL2, Windows Terminal, and Zellij: Shift+Enter and Ctrl+Enter both arrive as bytes already claimed by something else. The other two bindings are harmless and stay in case the terminal side starts telling them apart.
 
-Documentation standards live in the `doc-standards` skill rather than in `CLAUDE.md`, so they load only when docs are being written. Its `SKILL.md` is a general, condensed version of the fleet-docs Markdown style guide, and `reference/markdown-style-guide.md` is a copy of the full guide from the fleet-docs commit named at the bottom of `SKILL.md`. Re-copy it by hand when the upstream guide changes.
+Documentation standards live in the `doc-standards` skill rather than in the global instructions, so they load only when docs are being written. Its `SKILL.md` is a general, condensed version of the fleet-docs Markdown style guide, and `reference/markdown-style-guide.md` is a copy of the full guide from the fleet-docs commit named at the bottom of `SKILL.md`. Re-copy it by hand when the upstream guide changes.
 
 ### Status line
 
-`sirmalloc/ccstatusline` (npm) renders the status line inside the Claude Code TUI: model, thinking effort, git branch and changes, context usage, compaction count, 5-hour and weekly reset timers, token breakdown. It's separate from the zjstatus pills around it. `claude/.claude/settings.json` wires it in with `"statusLine": { "command": "ccstatusline" }`.
+`sirmalloc/ccstatusline` (npm) renders the status line inside the Claude Code TUI: model, thinking effort, git branch and changes, context usage, compaction count, 5-hour and weekly reset timers, token breakdown. It's separate from the zjstatus pills around it. `claude/settings.json` wires it in with `"statusLine": { "command": "ccstatusline" }`.
 
 Its layout is configured interactively (running `ccstatusline` outside a Claude Code session opens its editor) and saved to `~/.config/ccstatusline/settings.json`, which the `ccstatusline` package deploys from `ccstatusline/.config/ccstatusline/settings.json`. After changing the layout, copy the file back into the repo.
 
@@ -460,7 +464,7 @@ The `ccstatusline` tool installs it from npm, pinned to an exact version and req
 
 ### Idle and permission notifications
 
-`claude/.claude/settings.json` registers `claude/.claude/scripts/claude-notify.py` as the `Notification` hook with no matcher. Claude Code's documentation doesn't clearly guarantee matcher filtering for `Notification`, so the script filters instead: it checks the hook's `notification_type` against `NOTIFY_TYPES` at the top of the file (`{"idle_prompt", "permission_prompt"}`). Edit that line to change which notifications surface.
+`claude/settings.json` registers `claude/scripts/claude-notify.py` as the `Notification` hook with no matcher. Claude Code's documentation doesn't clearly guarantee matcher filtering for `Notification`, so the script filters instead: it checks the hook's `notification_type` against `NOTIFY_TYPES` at the top of the file (`{"idle_prompt", "permission_prompt"}`). Edit that line to change which notifications surface.
 
 Matches go to zjstatus's notification pill through `zellij pipe "zjstatus::notify::<message>"`, zjstatus's own pipe protocol, which `format_center "{notifications}"` already renders. `Notification` hooks have no decision control, so the script always exits 0 and swallows every failure (no `zellij`, not in a session, malformed payload); it can never block or break a session.
 
@@ -470,7 +474,7 @@ A resurrected Zellij session reopens each Claude Code pane as `claude --resume <
 
 1. The `claude` wrapper function in `zsh/.zshrc` starts every new interactive session with `--session-id <uuid>`, which puts the ID in the process argv. It passes through untouched for subcommands, `-p`, `-c`, `-r`/`--resume`, `--session-id`, `--from-pr`, `--teleport`, and help or version flags.
 2. `post_command_discovery_hook` in `config.kdl.tmpl` runs `zellij/.config/zellij/scripts/resurrect-hook.sh` on each pane's discovered command before it's saved. The script rewrites a `claude` argv carrying a session ID to `claude --resume <uuid>`, dropping every other flag, and prints anything else unchanged.
-3. The `SessionStart` hook, `claude/.claude/scripts/claude-resurrect-map.py`, handles `/clear` and `/resume`, which switch sessions without changing argv. It walks up its parent processes to the `claude` process, reads the session ID from its argv, and writes the current session ID to `~/.local/state/claude-resurrect/<argv-id>`, or removes that file when the two match. `resurrect-hook.sh` resumes the ID in that file when it exists. Files untouched for 90 days are pruned.
+3. The `SessionStart` hook, `claude/scripts/claude-resurrect-map.py`, handles `/clear` and `/resume`, which switch sessions without changing argv. It walks up its parent processes to the `claude` process, reads the session ID from its argv, and writes the current session ID to `~/.local/state/claude-resurrect/<argv-id>`, or removes that file when the two match. `resurrect-hook.sh` resumes the ID in that file when it exists. Files untouched for 90 days are pruned.
 
 Zellij gives the hook only the space-joined argv in `$RESURRECT_COMMAND`, never the PID or the session itself, which is why the ID has to be in argv. The Zellij hook runs through `sh -c`, so `~` in its path expands, unlike the script paths zjstatus execs directly (see [Executable scripts](#executable-scripts)).
 
@@ -484,7 +488,7 @@ Known gaps:
 
 The `journal-entry` skill writes one Markdown file per day to `~/.local/journal/<year>/<month>/<day>.md`, with a `##` section for each project worked on in Claude Code that day. `current/journal-entry` there is a symlink to the newest entry, and `current/project-<name>` to the newest entry with a section for that project. The journal lives outside every repo and is never committed.
 
-The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal.py` does the two parts that must be exact:
+The model writes the entry; `claude/skills/journal-entry/scripts/journal.py` does the two parts that must be exact:
 
 - `gather` reads the day's sessions from the transcripts in `~/.claude/projects/` and groups them by project. A project is the main repo's directory name, so worktrees and subdirectories fold together, and sessions outside a git repo become `misc`. It depends on the layout of transcript records, which Claude Code doesn't document as stable. If a Claude Code update leaves the digest empty or full of non-prompts, check `record_text` and `read_session` against a current transcript first.
 - `link` takes project names from the entry's `##` headings, which is why an entry can have no other `##` headings. It never moves a link to an older entry, so writing a missed day is safe.
@@ -493,7 +497,7 @@ The model writes the entry; `claude/.claude/skills/journal-entry/scripts/journal
 
 ### Git identity for Claude sessions
 
-`claude/.claude/settings.json` sets `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, and `GIT_CONFIG_VALUE_0` in its `env`, which makes every git command Claude runs include `~/.config/git/machine.gitconfig`. Only the opt-in `machine-git` preset deploys that file, from the `machine-git` package. git skips a missing include file without an error, so on a machine without the preset, Claude's git behaves exactly like the user's.
+`claude/settings.json` sets `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, and `GIT_CONFIG_VALUE_0` in its `env`, which makes every git command Claude runs include `~/.config/git/machine.gitconfig`. Only the opt-in `machine-git` preset deploys that file, from the `machine-git` package. git skips a missing include file without an error, so on a machine without the preset, Claude's git behaves exactly like the user's.
 
 The preset is opt-in because the file turns on `commit.gpgsign`, and signing fails on a machine without the key. Its `machine-signing-key` tool runs `scripts/machine-signing-key.sh`, which creates `~/.ssh/id_ed25519_machine_signing` with no passphrase if it's missing, rewrites `~/.config/git/machine-allowed-signers` from it, and prints the public key to add to GitHub as a signing key. It never replaces an existing key, and uninstalling leaves the key in place. The token is never in the repo: log in with `GH_CONFIG_DIR=~/.config/gh-machine gh auth login` once per machine.
 

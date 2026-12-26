@@ -60,7 +60,7 @@ Work through every section below plus every item in the reference file's checkli
 
 - The branch is based on the current upstream default branch: `git rev-list --count HEAD..upstream/<default>` is 0. If not, rebase before review; a maintainer resolving your conflicts is the most avoidable work there is.
 - Each commit is one coherent change, in an order that builds. No fixup, WIP, or merge commits.
-- Commit messages follow the repo's convention, or the global `CLAUDE.md` format when it has none.
+- Commit messages follow the repo's convention, or the format in the global instructions in `~/.claude/rules/global.md` when it has none.
 - No AI attribution anywhere: no co-author or session trailers, no generated-by footers or comments.
 - Nothing stray in the diff: debug prints, commented-out code, scratch files, local paths, editor files, unrelated formatting churn.
 

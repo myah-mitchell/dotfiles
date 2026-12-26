@@ -3,7 +3,7 @@
 """Bridges Claude Code's Notification hook into the zjstatus notification pill.
 
 Registered (with no matcher, so catch-all) as the `Notification` hook in
-claude/.claude/settings.json, so this runs on every notification event and
+claude/settings.json, so this runs on every notification event and
 does its own filtering here instead of relying on Claude Code's matcher.
 
 Edit NOTIFY_TYPES below to change which notification types surface in the

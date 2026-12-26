@@ -1,7 +1,7 @@
 ---
 name: doc-standards
 description: >-
-  House standard for writing and reviewing Markdown documentation: READMEs, docs/ pages, runbooks, how-tos, contributing guides. Load before writing or editing any Markdown a person reads instead of runs, and when reviewing docs for accuracy. Called from /start-task (Steps 7 and 11) and from the global CLAUDE.md. Covers the bold/italic/code emphasis system, density limits, procedure layout, headings, code blocks, placeholders, links, lists and tables, callouts, files and layout, punctuation, and a review checklist. Not for code comments or commit messages.
+  House standard for writing and reviewing Markdown documentation: READMEs, docs/ pages, runbooks, how-tos, contributing guides. Load before writing or editing any Markdown a person reads instead of runs, and when reviewing docs for accuracy. Called from /start-task (Steps 7 and 11) and from the global instructions. Covers the bold/italic/code emphasis system, density limits, procedure layout, headings, code blocks, placeholders, links, lists and tables, callouts, files and layout, punctuation, and a review checklist. Not for code comments or commit messages.
 ---
 
 # /doc-standards: Markdown documentation standard

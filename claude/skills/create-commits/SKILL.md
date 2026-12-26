@@ -36,7 +36,7 @@ For each proposed commit, list exactly which files (or hunks) belong to it.
 
 For each proposed commit, draft a message that:
 
-- Follows the repo's documented commit convention if Step 1 found one. Otherwise it follows the Conventional Commits format in the global `CLAUDE.md` (*Git* section), even if the repo's existing history doesn't.
+- Follows the repo's documented commit convention if Step 1 found one. Otherwise it follows the Conventional Commits format in global instructions in `~/.claude/rules/global.md` (*Git* section), even if the repo's existing history doesn't.
 - Has a summary line of about 50 characters, never over 72. Add a body only when the summary can't carry the change, and then as a few short bullets, not paragraphs.
 - States the change and its intent, not a narration of the diff.
 - Never uses em-dashes, never adds a trailer or attribution line.
