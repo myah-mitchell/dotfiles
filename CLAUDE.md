@@ -41,14 +41,14 @@ Zellij's `tmux` mode is turned off: `shared_except "locked"` unbinds its default
 
 Two components work together:
 
-1. `fresh2dev/zellij-autolock` (Zellij plugin) watches the focused process. It switches Zellij to `locked` when one of its `triggers` is focused (`nvim|hx|fzf|zoxide|atuin|tmux`, set as `lock_regex` in `zellij/.config/zellij/config.kdl.tmpl`) and back to `normal` when it closes.
+1. `fresh2dev/zellij-autolock` (Zellij plugin) watches the focused process. It switches Zellij to `locked` when one of its `triggers` is focused (`nvim|hx|fzf|zoxide|atuin|tmux`, set as `lock_regex` in `zellij/config.kdl.tmpl`) and back to `normal` when it closes.
 2. `swaits/zellij-nav.nvim` (Neovim plugin) handles `Ctrl+hjkl` inside Neovim. It moves between splits, and at a window edge calls `zellij action move-focus` to move to the adjacent Zellij pane.
 
 The result: `Ctrl+hjkl` moves between Zellij panes in the terminal, between Neovim splits inside nvim, and across the boundary between the two.
 
 ## Zellij status bar and plugin loading
 
-`zellij/.config/zellij/layouts/default.kdl` renders a zjstatus bar (mode pill, tab pills, weather/sysinfo/battery command pills, datetime, username and hostname) plus a zjhints keybinding-hints bar. Both are themed inline in the `plugins { ... }` block. In `config.kdl.tmpl` every color is a `{{ palette.<name> }}` placeholder that dfutil fills from `palettes/` (see [Theme](#theme)).
+`zellij/layouts/default.kdl` renders a zjstatus bar (mode pill, tab pills, weather/sysinfo/battery command pills, datetime, username and hostname) plus a zjhints keybinding-hints bar. Both are themed inline in the `plugins { ... }` block. In `config.kdl.tmpl` every color is a `{{ palette.<name> }}` placeholder that dfutil fills from `palettes/` (see [Theme](#theme)).
 
 ### Plugins load from local files
 
@@ -74,11 +74,11 @@ Each plugin's `request_permission()` needs a one-time interactive approval, show
 
 ### Executable scripts
 
-The five scripts in `zellij/.config/zellij/scripts/` (`weather.py`, `sysinfo.py`, `battery.py`, `clip-clean.py`, `resurrect-hook.sh`) must stay executable in git. zjstatus, Zellij, and Neovim's clipboard provider invoke them directly, so a missing exec bit fails silently as `Permission denied`: copy, the pills, or Claude session resurrection just stop working, with no error in the terminal.
+The five scripts in `zellij/scripts/` (`weather.py`, `sysinfo.py`, `battery.py`, `clip-clean.py`, `resurrect-hook.sh`) must stay executable in git. zjstatus, Zellij, and Neovim's clipboard provider invoke them directly, so a missing exec bit fails silently as `Permission denied`: copy, the pills, or Claude session resurrection just stop working, with no error in the terminal.
 
 zjstatus's `command_weather_command`, `command_sysinfo_command`, `command_battery_command`, and Zellij's `copy_command` need real absolute paths to those scripts. zjstatus execs commands directly: its `src/widgets/command.rs` splits the config string into argv and hands it to `run_command`, with no shell and no `~` or `$HOME` expansion. `config.kdl.tmpl` writes the paths with `{{ home }}`, which dfutil renders per host.
 
-Neovim's clipboard `copy` entry in `nvim/.config/nvim/lua/config/autocmds.lua` has the same no-shell-expansion constraint, but it's Lua, evaluated on the machine running it, so it computes the path with `vim.fn.expand("~/.config/zellij/scripts/clip-clean.py")`. If another file has this problem, check whether it's executable config that can compute its own path before reaching for a template variable.
+Neovim's clipboard `copy` entry in `nvim/lua/config/autocmds.lua` has the same no-shell-expansion constraint, but it's Lua, evaluated on the machine running it, so it computes the path with `vim.fn.expand("~/.config/zellij/scripts/clip-clean.py")`. If another file has this problem, check whether it's executable config that can compute its own path before reaching for a template variable.
 
 ## Zsh
 
@@ -143,7 +143,7 @@ dfutil's `nushell` preset makes `nu` available to launch by hand. zsh stays the 
 
 ### Package layout
 
-The package is XDG-nested (`nushell/.config/nushell/{env.nu,config.nu,autoload/aliases.nu}`), because that's where Nu looks for its config.
+The package sets `target = ".config/nushell"`, where Nu looks for its config, and holds `env.nu`, `config.nu`, and `autoload/aliases.nu` at its top level.
 
 `env.nu` mirrors the variables in `zsh/.zshenv` (PATH, XDG dirs, editor, diff, ripgrep, bat, eza, fzf, zellij, starship, pager, locale, color), minus two things zsh owns: the ssh-agent bootstrap (any `nu` launched from zsh inherits `SSH_AUTH_SOCK`) and WSL clipboard handling (done by `clip-clean.py` at the Zellij and Neovim layer; see [Clipboard](#clipboard)). Keep the two in sync when either changes.
 
@@ -167,8 +167,8 @@ The pre-migration setup also ran three plugins (`nu_plugin_skim`, `nu_plugin_dns
 | `palettes/catppuccin-<flavor>.toml` | The 26 Catppuccin color names for each flavor: `latte`, `frappe`, `macchiato`, and `mocha` |
 | `scripts/` | Helpers that script tools and hooks run from the repo root |
 | `windows-setup.ps1` | The Windows half of the `windows-setup` tool (see [WSL2](#wsl2)) |
-| `zellij/.config/zellij/config.kdl.tmpl` | Zellij config with the home path, plugin path, and colors as placeholders |
-| `starship/.config/starship.toml.tmpl` | Starship config whose palette block renders from the active palette |
+| `zellij/config.kdl.tmpl` | Zellij config with the home path, plugin path, and colors as placeholders |
+| `starship/starship.toml.tmpl` | Starship config whose palette block renders from the active palette |
 
 Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `macos` platform keys, but every tool here defines Linux asset globs only.
 
@@ -198,14 +198,18 @@ Use `full` on a full Neovim IDE workstation, `claude` alone on a machine that wa
 
 ### Deploying packages
 
-Each package is a top-level directory with a `[packages.<name>]` entry in `dfutil.toml`, also listed in a preset's `packages`. A new package needs both. dfutil symlinks every file in it to the same path under `$HOME`, one file at a time. A `.tmpl` file links to its rendered copy instead (see [Templates and palettes](#templates-and-palettes)):
+Each package is a top-level directory with a `[packages.<name>]` entry in `dfutil.toml`, also listed in a preset's `packages`. A new package needs both. dfutil symlinks every file in it to the same path under `$HOME`, one file at a time. A package whose files all belong in one directory names it as `target` in its entry and keeps the files at its top level. A `.tmpl` file links to its rendered copy instead (see [Templates and palettes](#templates-and-palettes)):
 
 ```text
 ~/.zshrc                          -> ~/.dotfiles/zsh/.zshrc
 ~/.config/zsh/aliases.zsh         -> ~/.dotfiles/zsh/.config/zsh/aliases.zsh
+~/.config/nvim/init.lua           -> ~/.dotfiles/nvim/init.lua
+~/.claude/settings.json           -> ~/.dotfiles/claude/settings.json
 ```
 
-- A package can hold a `.linkignore` (one glob per line, `#` comments) listing files not to link. `yazi/.linkignore` excludes `.config/yazi/flavors/*` and `.config/yazi/plugins/*`, which `ya pkg` manages at runtime (yazi's `post_install` runs `scripts/yazi-packages.sh`).
+The `bash`, `zsh`, and `git` packages set no `target`, because their files go to more than one place. Every other package sets one.
+
+- A package can hold a `.linkignore` (one glob per line, `#` comments) listing files not to link, as paths inside the package. `yazi/.linkignore` excludes `flavors/*` and `plugins/*`, which `ya pkg` manages at runtime (yazi's `post_install` runs `scripts/yazi-packages.sh`).
 - If a real file is at a target path, dfutil moves it to `<target>.bak.<timestamp>` before linking. A link into a content repo checkout, such as one left by another installer, is replaced without a backup.
 - Links dfutil made whose source file is gone are removed on the next deploy, which cleans up after a renamed or deleted config file.
 - A tool install never replaces a real file or a link dfutil doesn't recognize: it fails and names the path.
@@ -253,7 +257,7 @@ A tool installs the newest stable release unless it has a `pin`.
 | `nerd-font` | built in | Defined by dfutil when `settings.font` is set, so it has no table in `dfutil.toml`. Native Linux only; WSL gets the font from `windows-setup.ps1` |
 | `nushell-extras` | `script` | The Nushell theme and an empty `secrets.nu`, in the `nushell` preset |
 | `full-marker` | `script` | Creates `~/.local/state/dotfiles/full-install`, which Neovim reads, and removes it on uninstall |
-| `ssh-dirs` | `script` | Creates `~/.ssh/sockets` and runs `chmod 700 ~/.ssh`; `ssh/.ssh/config`'s `ControlPath` needs the directory, or multiplexed connections fail |
+| `ssh-dirs` | `script` | Creates `~/.ssh/sockets` and runs `chmod 700 ~/.ssh`; `ssh/config`'s `ControlPath` needs the directory, or multiplexed connections fail |
 | `windows-setup` | `script` | `when = { wsl = true }`; `scripts/windows-setup.sh` checks WSL interop, finds the distro, converts the rendered Alacritty config's path, then calls `windows-setup.ps1` |
 | `rustup` | `script` | Rust toolchain bootstrap, selected through `settings.build_requires` |
 | `cargo-clean-all` | `cargo` | Deletes stale `target/` directories; `post_install` writes its systemd timer |
@@ -290,10 +294,10 @@ VS Code's `editor.fontFamily` and `windows-setup.ps1` name JetBrainsMono directl
 
 `dfutil palette set catppuccin-latte` recolors only `config.kdl.tmpl` and `starship.toml.tmpl`. These stay Mocha, deliberately untemplated:
 
-- `zellij/.config/zellij/themes/catppuccin_mm.kdl` holds tweaked values such as `#bb5471`.
-- `alacritty/.config/alacritty/themes/catppuccin-mocha.toml` is imported by name, and Windows Alacritty reads it through the NTFS link (see [WSL2](#wsl2)).
+- `zellij/themes/catppuccin_mm.kdl` holds tweaked values such as `#bb5471`.
+- `alacritty/themes/catppuccin-mocha.toml` is imported by name, and Windows Alacritty reads it through the NTFS link (see [WSL2](#wsl2)).
 - `git/.gitconfig` mixes Mocha values with derived colors such as `#663f52`.
-- `ripgrep/.config/ripgrep/ripgreprc` uses `0xRR,0xGG,0xBB`.
+- `ripgrep/ripgreprc` uses `0xRR,0xGG,0xBB`.
 - `zsh/.zshenv`'s `FZF_DEFAULT_OPTS` block, because `.zshenv` is sourced by every zsh invocation and a rendered link adds a moving part to it.
 - The downloaded bat, eza, zsh-syntax-highlighting, and nushell themes.
 
@@ -361,7 +365,7 @@ The NTFS symlink needs Windows Developer Mode. Without it, `windows-setup.ps1` f
 
 ### Clipboard
 
-Three layers keep everything in sync with the Windows clipboard. Zellij and Neovim both copy through `zellij/.config/zellij/scripts/clip-clean.py` rather than `clip.exe`, so Nerd Font glyphs in copied text (branch icons, status pills) don't paste as tofu boxes somewhere without the font.
+Three layers keep everything in sync with the Windows clipboard. Zellij and Neovim both copy through `zellij/scripts/clip-clean.py` rather than `clip.exe`, so Nerd Font glyphs in copied text (branch icons, status pills) don't paste as tofu boxes somewhere without the font.
 
 | Layer | Setting |
 | --- | --- |
@@ -408,7 +412,7 @@ Treesitter parsers for all seven languages are in `plugins/treesitter.lua`, so h
 
 ### markdownlint defaults
 
-`markdownlint-cli2` (through `nvim-lint`) flags MD013 (line length) and MD041 (first line must be a top-level heading) by default, both too noisy to want everywhere. `plugins/lint.lua` extends the linter's args through LazyVim's `opts.linters` (see `lazyvim.plugins.linting`) to add `--config <nvim config dir>/.markdownlint.yaml`, pointing at `nvim/.config/nvim/.markdownlint.yaml`, which turns both off. `--config` sets the base config rather than replacing discovery, so a project's own `.markdownlint.yaml` or `.markdownlint-cli2.yaml` still layers on top and can turn either rule back on. The path is computed with `vim.fn.stdpath("config")` at load time.
+`markdownlint-cli2` (through `nvim-lint`) flags MD013 (line length) and MD041 (first line must be a top-level heading) by default, both too noisy to want everywhere. `plugins/lint.lua` extends the linter's args through LazyVim's `opts.linters` (see `lazyvim.plugins.linting`) to add `--config <nvim config dir>/.markdownlint.yaml`, pointing at `nvim/.markdownlint.yaml`, which turns both off. `--config` sets the base config rather than replacing discovery, so a project's own `.markdownlint.yaml` or `.markdownlint-cli2.yaml` still layers on top and can turn either rule back on. The path is computed with `vim.fn.stdpath("config")` at load time.
 
 ### Full-preset LSPs
 
@@ -458,7 +462,7 @@ Documentation standards live in the `doc-standards` skill rather than in the glo
 
 `sirmalloc/ccstatusline` (npm) renders the status line inside the Claude Code TUI: model, thinking effort, git branch and changes, context usage, compaction count, 5-hour and weekly reset timers, token breakdown. It's separate from the zjstatus pills around it. `claude/settings.json` wires it in with `"statusLine": { "command": "ccstatusline" }`.
 
-Its layout is configured interactively (running `ccstatusline` outside a Claude Code session opens its editor) and saved to `~/.config/ccstatusline/settings.json`, which the `ccstatusline` package deploys from `ccstatusline/.config/ccstatusline/settings.json`. After changing the layout, copy the file back into the repo.
+Its layout is configured interactively (running `ccstatusline` outside a Claude Code session opens its editor) and saved to `~/.config/ccstatusline/settings.json`, which the `ccstatusline` package deploys from `ccstatusline/settings.json`. After changing the layout, copy the file back into the repo.
 
 The `ccstatusline` tool installs it from npm, pinned to an exact version and requiring `node`. ccstatusline writes `installation.method` and `installedVersion` into its settings file and compares them against the installed npm version, so an unreviewed bump would trip its own update prompt. The weekly workflow bumps the `pin` and `installation.installedVersion` together (see [Pinned-version checks](#pinned-version-checks)); when bumping by hand, update the `installation` block in the committed settings file to match. `~/.cache/ccstatusline/` is runtime state and isn't deployed.
 
@@ -473,7 +477,7 @@ Matches go to zjstatus's notification pill through `zellij pipe "zjstatus::notif
 A resurrected Zellij session reopens each Claude Code pane as `claude --resume <uuid>`, suspended until **Enter** is pressed, so the pane comes back to the conversation it was on, including after `/clear` or `/resume`. Three pieces make that work:
 
 1. The `claude` wrapper function in `zsh/.zshrc` starts every new interactive session with `--session-id <uuid>`, which puts the ID in the process argv. It passes through untouched for subcommands, `-p`, `-c`, `-r`/`--resume`, `--session-id`, `--from-pr`, `--teleport`, and help or version flags.
-2. `post_command_discovery_hook` in `config.kdl.tmpl` runs `zellij/.config/zellij/scripts/resurrect-hook.sh` on each pane's discovered command before it's saved. The script rewrites a `claude` argv carrying a session ID to `claude --resume <uuid>`, dropping every other flag, and prints anything else unchanged.
+2. `post_command_discovery_hook` in `config.kdl.tmpl` runs `zellij/scripts/resurrect-hook.sh` on each pane's discovered command before it's saved. The script rewrites a `claude` argv carrying a session ID to `claude --resume <uuid>`, dropping every other flag, and prints anything else unchanged.
 3. The `SessionStart` hook, `claude/scripts/claude-resurrect-map.py`, handles `/clear` and `/resume`, which switch sessions without changing argv. It walks up its parent processes to the `claude` process, reads the session ID from its argv, and writes the current session ID to `~/.local/state/claude-resurrect/<argv-id>`, or removes that file when the two match. `resurrect-hook.sh` resumes the ID in that file when it exists. Files untouched for 90 days are pruned.
 
 Zellij gives the hook only the space-joined argv in `$RESURRECT_COMMAND`, never the PID or the session itself, which is why the ID has to be in argv. The Zellij hook runs through `sh -c`, so `~` in its path expands, unlike the script paths zjstatus execs directly (see [Executable scripts](#executable-scripts)).
@@ -520,13 +524,13 @@ Catppuccin Mocha everywhere. Two files render from `palettes/` (see [Templates a
 | Location | Holds |
 | --- | --- |
 | `palettes/catppuccin-<flavor>.toml` | The color names the two templates fill in |
-| `alacritty/.config/alacritty/themes/catppuccin-mocha.toml` | Terminal colors (the source of truth) |
+| `alacritty/themes/catppuccin-mocha.toml` | Terminal colors (the source of truth) |
 | `git/.gitconfig` | Inline colors for diff and status output, plus the `[delta]` style keys |
-| `starship/.config/starship.toml.tmpl` | The full palette, rendered into `[palettes.catppuccin]` at the bottom |
-| `ripgrep/.config/ripgrep/ripgreprc` | Match and line highlight colors |
+| `starship/starship.toml.tmpl` | The full palette, rendered into `[palettes.catppuccin]` at the bottom |
+| `ripgrep/ripgreprc` | Match and line highlight colors |
 | `zsh/.zshenv` | The `FZF_DEFAULT_OPTS` colors |
-| `zellij/.config/zellij/config.kdl.tmpl` | zjstatus and zjhints colors, inline |
-| `zellij/.config/zellij/themes/catppuccin_mm.kdl` | The Zellij UI theme, a locally tweaked variant referenced as `theme "catppuccin_mm"` |
+| `zellij/config.kdl.tmpl` | zjstatus and zjhints colors, inline |
+| `zellij/themes/catppuccin_mm.kdl` | The Zellij UI theme, a locally tweaked variant referenced as `theme "catppuccin_mm"` |
 | `~/.config/zsh/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh` | Downloaded by the `catppuccin-themes` tool from `catppuccin/zsh-syntax-highlighting`; not committed |
 | `~/.config/bat/themes/Catppuccin Mocha.tmTheme` | Downloaded by the same tool from `catppuccin/bat`; not committed |
 | `~/.config/eza/theme.yml` | Downloaded by the same tool from `catppuccin/eza`'s mauve variant; not committed |
@@ -573,13 +577,13 @@ dfutil hook install
 
 The pre-commit hook blocks a commit whose added lines contain one of the values, and names the file and variable without printing the value. It matches case exactly, and doesn't check file names or commit messages. A host with no values set checks nothing, and `dfutil hook install` covers only the checkout in `host.toml`'s `repo`, so copy `.git/hooks/pre-commit` to any other clone.
 
-Private SSH rules go in `~/.ssh/config.local`, which `ssh/.ssh/config` includes and the repo doesn't track. VS Code's Remote - SSH extension writes each host it connects to into the tracked `settings.json`; discard those lines, since the `*` entry already covers them.
+Private SSH rules go in `~/.ssh/config.local`, which `ssh/config` includes and the repo doesn't track. VS Code's Remote - SSH extension writes each host it connects to into the tracked `settings.json`; discard those lines, since the `*` entry already covers them.
 
 ## SSH: YubiKey resident key retrieval
 
 `scripts/yubikey-ssh-keys.sh` retrieves SSH keys already stored as FIDO2 resident keys on a YubiKey (or any FIDO2 authenticator) with `ssh-keygen -K`, which writes them into `~/.ssh/`. It only retrieves: if the key has no resident key yet, provision one first with `ssh-keygen -t ed25519-sk -O resident`. It's a standalone script, not a dfutil tool, because it needs the physical key and a person to touch it.
 
-`ssh-keygen -K` names its output files from what's stored on the key, so they land in `~/.ssh/` directly. The committed `ssh/.ssh/config` only knows `~/.ssh/id_ed25519` and `id_rsa`, so the script prints a reminder to add an `IdentityFile` line by hand rather than guessing a filename to write into committed config.
+`ssh-keygen -K` names its output files from what's stored on the key, so they land in `~/.ssh/` directly. The committed `ssh/config` only knows `~/.ssh/id_ed25519` and `id_rsa`, so the script prints a reminder to add an `IdentityFile` line by hand rather than guessing a filename to write into committed config.
 
 ### Design choices
 

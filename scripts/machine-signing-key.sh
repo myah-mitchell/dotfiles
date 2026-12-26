@@ -1,6 +1,6 @@
 #!/bin/sh
 # Create this machine's commit-signing key and the allowed-signers file that
-# machine-git/.config/git/machine.gitconfig names.
+# machine-git/machine.gitconfig names.
 #
 # Runs as a dfutil script tool in the machine-git preset. It never replaces an
 # existing key: a new key would need adding to GitHub again, and commits signed
