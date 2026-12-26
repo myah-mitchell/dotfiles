@@ -43,11 +43,13 @@ For each proposed commit, draft a message that:
 
 ## Step 4: Review each proposed commit
 
-Review the proposed commits in batches: one AskUserQuestion call with one question per commit, up to four (the tool's limit), so each commit gets its own tab and the user answers the whole batch at once. More than four commits take more than one batch, in order. Bash output (`git diff`, `git show`) is often collapsed or hidden in the user's terminal, and the question dialog can cover text printed just before it, so never rely on either to show the user anything. The questions themselves carry the review:
+Review the proposed commits in batches: one AskUserQuestion call with one question per commit, up to four (the tool's limit), so each commit gets its own tab and the user answers the whole batch at once. More than four commits take more than one batch, in order. Bash output (`git diff`, `git show`) is often collapsed or hidden in the user's terminal, so never rely on it to show the user anything. The question dialog can also cover the reply while it's open, so every commit's review block goes in both places.
 
-- In each question, put that commit's drafted message and a `git diff --stat`-style file list in the `preview` field of every option, identically, so it stays visible whichever option is focused. Use the exact message text, then a blank line, then the file list.
-- Make each question's text name the commit's position (`Commit 2 of 3`) and its summary line, and its `header` the position (`Commit 2/3`).
-- Before the call, write a short plain-text summary of each commit in the batch in the reply: which hunks matter and anything surprising. Keep it under about 15 lines per commit; never paste a long raw diff there.
+A review block is the exact drafted message (summary line, blank line, body if there is one), then a blank line, then a `git diff --stat`-style list of the files in that commit. Never shorten it to the summary line alone.
+
+- In the reply, before the call, print each commit's review block in a `text` fence under a `Commit 2 of 3` label. Add at most three lines per commit on anything surprising in the diff; never paste a long raw diff there.
+- Make each question's text the position (`Commit 2 of 3`) followed by the same review block on the lines below it, so the dialog stands on its own. Its `header` is the position (`Commit 2/3`).
+- If the tool's options accept a `preview` field, also put the review block there, identically in every option. If they don't, leave it out; the reply and the question text already carry it.
 
 Options for each question:
 
