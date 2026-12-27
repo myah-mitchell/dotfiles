@@ -145,7 +145,7 @@ dfutil's `nushell` preset makes `nu` available to launch by hand. zsh stays the 
 
 The package sets `target = ".config/nushell"`, where Nu looks for its config, and holds `env.nu`, `config.nu`, and `autoload/aliases.nu` at its top level.
 
-`env.nu` mirrors the variables in `zsh/.zshenv` (PATH, XDG dirs, editor, diff, ripgrep, bat, eza, fzf, zellij, starship, pager, locale, color), minus two things zsh owns: the ssh-agent bootstrap (any `nu` launched from zsh inherits `SSH_AUTH_SOCK`) and WSL clipboard handling (done by `clip-clean.py` at the Zellij and Neovim layer; see [Clipboard](#clipboard)). Keep the two in sync when either changes.
+`env.nu` mirrors the variables in `zsh/.zshenv` (PATH, XDG dirs, editor, diff, ripgrep, bat, eza, fzf, zellij, starship, pager, locale, color), minus three things zsh owns: the ssh-agent bootstrap (any `nu` launched from zsh inherits `SSH_AUTH_SOCK`), WSL clipboard handling (done by `clip-clean.py` at the Zellij and Neovim layer; see [Clipboard](#clipboard)), and the gh login for Claude sessions (Claude Code never runs its commands through Nu; see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). Keep the two in sync when either changes.
 
 `autoload/aliases.nu` mirrors the [alias priority chain](#alias-priority-chain), including `ls` to `eza`. `l` uses the same `eza -alg --header --sort=modified` as zsh rather than Nu's `ls -t`, which means "list in parallel", not "sort by time".
 
@@ -510,6 +510,10 @@ The preset installs gh, and `machine-signing-key` requires it, so gh is there fo
 On a machine that has it, the file signs Claude's commits with that machine's own SSH key. It also rewrites GitHub SSH URLs to HTTPS and points git's credential helper at a separate gh login (`GH_CONFIG_DIR=~/.config/gh-machine`) holding the machine's fine-grained token, limited to chosen repos. The user's own terminal never loads it, so the user's commits and pushes keep their own keys.
 
 The values sit in command-line scope, which beats `~/.gitconfig`, so `machine.gitconfig` can override global settings such as the credential helper. The `~` in the path is expanded by git, not by Claude Code, so the committed value stays machine-independent.
+
+Claude's own gh commands, such as `gh pr create`, use the same login. `zsh/.zshenv` exports `GH_CONFIG_DIR="$HOME/.config/gh-machine"` when `CLAUDECODE` is set and that folder exists. Claude Code sets `CLAUDECODE` for the commands it runs, so gh in the user's own terminal keeps its default, and so does a host without the login.
+
+The export isn't in `settings.json` because Claude Code passes `env` values on without expanding `~` or `$HOME`, and gh takes the path as written. A literal home path would put the username in the repo. The export reaches only commands Claude Code runs through zsh.
 
 ### Multi-account switching
 
