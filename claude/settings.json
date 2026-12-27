@@ -5,12 +5,12 @@
     "GIT_CONFIG_KEY_0": "include.path",
     "GIT_CONFIG_VALUE_0": "~/.config/git/machine.gitconfig"
   },
-  "disableClaudeAiConnectors": true,
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
   },
+  "disableClaudeAiConnectors": true,
   "hooks": {
     "Notification": [
       {
@@ -57,5 +57,6 @@
   "autoCompactEnabled": true,
   "autoContinueAtUsageLimit": true,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "model": "opus"
 }
