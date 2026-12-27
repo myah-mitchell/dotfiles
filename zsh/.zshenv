@@ -34,6 +34,14 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export GIT_EXTERNAL_DIFF="difft"
 export DIFFTASTIC_DISPLAY="side-by-side-show-both"
 
+# ── GitHub CLI in Claude Code sessions ────────────────────────────────────────
+# Claude Code sets CLAUDECODE for the commands it runs. Point its gh at the
+# machine's scoped login (machine-git preset), the one machine.gitconfig hands
+# to git. It lives here and not in claude/settings.json because env values
+# there get no ~ or $HOME expansion, and gh needs a real path. A host without
+# the login keeps gh's default.
+[[ -n $CLAUDECODE && -d $HOME/.config/gh-machine ]] && export GH_CONFIG_DIR="$HOME/.config/gh-machine"
+
 # ── Ripgrep ───────────────────────────────────────────────────────────────────
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/ripgreprc"
 
