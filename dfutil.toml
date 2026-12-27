@@ -114,6 +114,7 @@ assets.linux-aarch64 = "dfutil-*-aarch64-unknown-linux-musl.tar.gz"
 [tools.starship]
 description = "Shell prompt"
 category = "shell"
+packages = ["starship"]
 repo = "starship/starship"
 crate = "starship"
 assets.linux-x86_64 = "starship-x86_64-unknown-linux-musl.tar.gz"
@@ -131,6 +132,7 @@ init.nushell = "starship init nu"
 [tools.zellij]
 description = "Terminal multiplexer (fork)"
 category = "zellij"
+packages = ["zellij"]
 repo = "myah-mitchell/zellij"
 crate = "zellij"
 pin = "fork-ea-v0.46.7-*"
@@ -139,6 +141,7 @@ assets.linux-x86_64 = "zellij-x86_64-unknown-linux-musl.tar.gz"
 [tools.nu]
 description = "Nushell binary"
 category = "shell"
+packages = ["nushell"]
 repo = "nushell/nushell"
 crate = "nu"
 assets.linux-x86_64 = "nu-*-x86_64*linux*musl*.tar.gz"
@@ -149,6 +152,7 @@ assets.linux-aarch64 = "nu-*-aarch64*linux*musl*.tar.gz"
 [tools.bat]
 description = "cat with syntax highlighting"
 category = "files"
+packages = ["bat"]
 repo = "sharkdp/bat"
 crate = "bat"
 assets.linux-x86_64 = "bat-*-x86_64*linux*musl*.tar.gz"
@@ -165,6 +169,7 @@ assets.linux-aarch64 = "fd-*-aarch64*linux*musl*.tar.gz"
 [tools.rg]
 description = "ripgrep, fast recursive grep"
 category = "search"
+packages = ["ripgrep"]
 repo = "BurntSushi/ripgrep"
 crate = "ripgrep"
 assets.linux-x86_64 = "ripgrep-*-x86_64*linux*musl*.tar.gz"
@@ -223,6 +228,7 @@ assets.linux-aarch64 = "uv-aarch64-unknown-linux-musl.tar.gz"
 [tools.lazygit]
 description = "Git TUI"
 category = "git"
+packages = ["lazygit"]
 repo = "jesseduffield/lazygit"
 assets.linux-x86_64 = "lazygit_*_linux_x86_64.tar.gz"
 assets.linux-aarch64 = "lazygit_*_linux_arm64.tar.gz"
@@ -254,6 +260,7 @@ assets.linux-aarch64 = "trippy-*-aarch64-unknown-linux-musl.tar.gz"
 [tools.tldr]
 description = "tealdeer, fast tldr client"
 category = "docs"
+packages = ["tealdeer"]
 repo = "tealdeer-rs/tealdeer"
 crate = "tealdeer"
 assets.linux-x86_64 = "tealdeer-linux-x86_64-musl"
@@ -409,6 +416,7 @@ bins = ["tree-sitter-cli=tree-sitter"]
 [tools.atuin]
 description = "Shell history database and search"
 category = "shell"
+packages = ["atuin"]
 repo = "atuinsh/atuin"
 crate = "atuin"
 assets.linux-x86_64 = "atuin-x86_64-unknown-linux-musl.tar.gz"
@@ -420,6 +428,7 @@ init.nushell = "atuin init nu --disable-up-arrow"
 [tools.yazi]
 description = "File manager, with its ya companion"
 category = "files"
+packages = ["yazi"]
 repo = "sxyazi/yazi"
 bins = ["yazi", "ya"]
 assets.linux-x86_64 = "yazi-x86_64-unknown-linux-musl.zip"
@@ -429,6 +438,7 @@ post_install = "sh scripts/yazi-packages.sh"
 [tools.nvim]
 description = "Neovim"
 category = "dev"
+packages = ["nvim"]
 repo = "neovim/neovim"
 bins = ["nvim=bin/nvim"]
 assets.linux-x86_64 = "nvim-linux-x86_64.tar.gz"
@@ -553,6 +563,7 @@ bins = ["node=bin/node", "npm=bin/npm", "npx=bin/npx"]
 [tools.claude]
 description = "Claude Code, through its own installer"
 category = "claude"
+packages = ["claude"]
 kind = "script"
 install = "curl -fsSL https://claude.ai/install.sh | bash"
 version = "claude --version | cut -d' ' -f1"
@@ -562,6 +573,7 @@ post_apply = "sh scripts/prune-claude-versions.sh"
 [tools.ccstatusline]
 description = "Claude Code status line"
 category = "claude"
+packages = ["ccstatusline"]
 kind = "npm"
 pin = "2.2.34"
 requires = ["node"]
