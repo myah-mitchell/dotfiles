@@ -9,6 +9,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 - [Quick start](#quick-start)
 - [Presets](#presets)
 - [Keeping a machine up to date](#keeping-a-machine-up-to-date)
+- [Remapping a laptop keyboard](#remapping-a-laptop-keyboard)
 - [Migrating from install.sh](#migrating-from-installsh)
 - [Layout](#layout)
 - [Key bindings](#key-bindings)
@@ -77,6 +78,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
 | `arch` | On Arch Linux: makepkg settings that stop AUR builds from making separate `-debug` packages |
 | `machine-git` | The GitHub CLI and git settings for Claude Code sessions on this machine: Claude's commits are signed with a key made for the machine, and pushes use a GitHub token limited to chosen repos. Your own git is unchanged |
+| `kanata` | On an x86_64 laptop: [kanata](https://github.com/jtroo/kanata) with a keymap for the built-in keyboard, and a tray icon that starts it at login. Needs the system setup in [Remapping a laptop keyboard](#remapping-a-laptop-keyboard) |
 | `cargo` | Builds Rust tools from source instead of downloading them, and adds a weekly timer that cleans stale `target/` directories |
 
 Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude Code, and `base` alone on servers. Add `zsh`, `zellij`, and `nvim` to either of the last two where you want them. Change a host's presets with `dfutil preset select <name>` or `dfutil preset deselect <name>`, then run `dfutil apply`.
@@ -91,6 +93,57 @@ Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude
 | `dfutil sync` | Copies local edits to rendered files back into their templates, pulls, and redeploys |
 | `dfutil schedule enable` | Runs `dfutil update` on a timer |
 | `dfutil rollback <tool>` | Switches a tool back to the version it had before its last install |
+
+## Remapping a laptop keyboard
+
+The `kanata` preset makes a laptop's built-in keyboard behave like the Keyball66 keymap: layers, and keys that do one thing when tapped and another when held. [Built-in keyboard](#built-in-keyboard) lists the keys. An external keyboard is left alone.
+
+kanata reads the keyboard and types through a virtual one, which takes group membership and a udev rule that dfutil can't install. Set those up once per laptop, then select the preset.
+
+1. Install the library the tray icon needs. On Arch Linux:
+
+   ```bash
+   sudo pacman -S libayatana-appindicator
+   ```
+
+2. Create the `uinput` group, and add yourself to it and to `input`:
+
+   ```bash
+   sudo groupadd --system uinput
+   sudo usermod -aG input,uinput "$USER"
+   ```
+
+3. Give the `uinput` group the virtual keyboard device, and load its driver at boot:
+
+   ```bash
+   echo 'KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"' \
+       | sudo tee /etc/udev/rules.d/99-uinput.rules
+   echo uinput | sudo tee /etc/modules-load.d/uinput.conf
+   ```
+
+4. Reboot, so the rule and your new groups take effect.
+5. Check the setup:
+
+   ```bash
+   sh ~/.dotfiles/scripts/kanata-check.sh
+   ```
+
+   ```text
+   kanata: system setup is complete
+   ```
+
+6. Select the preset and install it:
+
+   ```bash
+   dfutil preset select kanata
+   dfutil apply
+   ```
+
+7. Log out and back in. The kanata-tray icon appears in the system tray, and holding `Space` while pressing `H` moves the cursor left.
+
+To stop kanata when a keymap goes wrong, hold the physical `Left Ctrl`, `Space`, and `Esc` keys together. The keyboard then works unmapped. To start kanata again, choose the keymap in the kanata-tray menu.
+
+The keymap captures one keyboard by name, `Microsoft Surface 045E:09AE`. On another laptop, run `kanata --list` and put that keyboard's name in `linux-dev-names-include` in `kanata/kanata.kbd`.
 
 ## Migrating from install.sh
 
@@ -222,6 +275,44 @@ The bottom bars show the mode, tabs, weather, system load, battery, and the time
 | --- | --- |
 | `Ctrl+R` | Search history (atuin) |
 | `Ctrl+F` | Pick a file with fzf and insert its path |
+
+### Built-in keyboard
+
+With the `kanata` preset, these keys on the laptop's own keyboard change. Every other key is unchanged.
+
+| Key | Tap | Hold |
+| --- | --- | --- |
+| `D` | D | Alt |
+| `F` | F | Ctrl |
+| `Space` | Space | The navigation layer |
+| `Right Alt` | | The function layer |
+| `` ` `` | Esc | |
+| `Tab` | `` ` `` | |
+| `Caps Lock` | Tab | |
+
+A key counts as held after 200 ms. The left column matches the Keyball66, which has Esc above `` ` `` and Tab on the home row.
+
+The navigation layer, while `Space` is held:
+
+| Keys | Send |
+| --- | --- |
+| `1` to `0` | F1 to F10 |
+| `-` | = |
+| `\` and `'` | F11 and F12 |
+| `` ` `` | `` ` `` |
+| `H`, `J`, `K`, `L` | Left, Down, Up, Right |
+| `Y`, `U`, `I`, `O` | Home, Page Down, Page Up, End |
+| `A`, `S`, `Z`, `X`, `C` | Ctrl with the same letter |
+| `V` | Ctrl+P |
+| `D` and `F` | Shift+Tab and Tab |
+| `Backspace` | Delete |
+
+The function layer, while `Right Alt` is held:
+
+| Keys | Send |
+| --- | --- |
+| `1` to `0` | F11 to F20 |
+| `J`, `K`, `L` | Left, middle, and right mouse buttons |
 
 ## Tools
 

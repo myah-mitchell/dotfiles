@@ -100,6 +100,14 @@ target = ".config/pacman"
 description = "Git settings Claude sessions load: signing key and scoped token"
 target = ".config/git"
 
+[packages.kanata]
+description = "Kanata keymap for the built-in laptop keyboard"
+target = ".config/kanata"
+
+[packages.kanata-tray]
+description = "kanata-tray config and its login autostart entry"
+target = ".config"
+
 # ── Core tools ───────────────────────────────────────────────────────────────
 # dfutil manages its own binary, so `dfutil update` keeps it current. It can't
 # link over a real file, so bootstrap from a copy outside ~/.local/bin (see
@@ -669,6 +677,35 @@ crate = "cargo-clean-all"
 post_install = "sh scripts/cargo-clean-all-timer.sh install"
 uninstall = "sh scripts/cargo-clean-all-timer.sh remove"
 
+# ── Keyboard remapping ───────────────────────────────────────────────────────
+# Kanata needs system setup dfutil can't do: the input and uinput groups, a
+# udev rule for /dev/uinput, and libayatana-appindicator for the tray icon.
+# Run scripts/kanata-check.sh to see what's missing. See "Kanata" in CLAUDE.md.
+#
+# x86_64 only: the binary inside the release zip is named for its
+# architecture, and `bins` can't vary by platform. No `crate` either, since a
+# source build would produce a binary called `kanata`, not `kanata_linux_x64`.
+[tools.kanata]
+description = "Keyboard remapper: layers and tap-hold on a built-in keyboard"
+category = "desktop"
+repo = "jtroo/kanata"
+when = { os = "linux", arch = "x86_64", wsl = false }
+assets.linux-x86_64 = "linux-binaries-x64.zip"
+bins = ["kanata=kanata_linux_x64"]
+packages = ["kanata"]
+
+# Starts kanata at login and is the only thing that runs it. The release has
+# no aarch64 Linux build.
+[tools.kanata-tray]
+description = "Tray icon that runs kanata and shows the active layer"
+category = "desktop"
+repo = "rszyma/kanata-tray"
+when = { os = "linux", arch = "x86_64", wsl = false }
+assets.linux-x86_64 = "kanata-tray-linux"
+requires = ["kanata"]
+packages = ["kanata-tray"]
+post_install = "mkdir -p \"$HOME/.local/state/kanata-tray\""
+
 # ── Presets ──────────────────────────────────────────────────────────────────
 
 [presets.base]
@@ -786,6 +823,10 @@ packages = ["pacman"]
 description = "Claude signs with a per-machine key and pushes with a scoped token"
 tools = ["gh", "machine-signing-key"]
 packages = ["machine-git"]
+
+[presets.kanata]
+description = "Kanata and its tray icon, for laptops with a built-in keyboard"
+tools = ["kanata", "kanata-tray"]
 
 [presets.cargo]
 description = "Build Rust tools from source, and clean stale target dirs weekly"
