@@ -1,0 +1,64 @@
+;; Built-in laptop keyboard, remapped to match the Keyball66 keymap.
+;; The "Kanata" section of CLAUDE.md maps each layer to its Keyball layer and
+;; lists what was left out. Check an edit with `kanata --check --cfg <file>`.
+;;
+;; Emergency stop: hold the physical Left Ctrl + Space + Esc keys.
+
+(defcfg
+  ;; Unmapped keys still pass through kanata, so they resolve a pending
+  ;; tap-hold in the order they were typed.
+  process-unmapped-keys yes
+  ;; Only the Surface Laptop's own keyboard. External keyboards, the Keyball
+  ;; included, run their own firmware and are left alone.
+  linux-dev-names-include ("Microsoft Surface 045E:09AE")
+)
+
+;; Only the keys that change. Every other key keeps its meaning.
+(defsrc
+  grv  1    2    3    4    5    6    7    8    9    0    -
+  tab                           y    u    i    o              \
+  caps a    s    d    f         h    j    k    l         '
+       z    x    c    v
+                 spc            ralt                     bspc
+)
+
+(defvar
+  ;; QMK's default tapping term.
+  tap-time 200
+  hold-time 200
+)
+
+(defalias
+  d   (tap-hold $tap-time $hold-time d lalt)
+  f   (tap-hold $tap-time $hold-time f lctl)
+  nav (tap-hold $tap-time $hold-time spc (layer-while-held nav))
+  fn  (layer-while-held fkeys)
+)
+
+;; Keyball layer 0. The left column follows the Keyball: Esc above `, and Tab
+;; on the home row where this keyboard has Caps Lock.
+(deflayer base
+  esc  1    2    3    4    5    6    7    8    9    0    -
+  grv                           y    u    i    o              \
+  tab  a    s    @d   @f        h    j    k    l         '
+       z    x    c    v
+                 @nav           @fn                      bspc
+)
+
+;; Keyball layer 3, held with Space.
+(deflayer nav
+  grv  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  =
+  _                             home pgdn pgup end            f11
+  _    C-a  C-s  S-tab tab      left down up   rght      f12
+       C-z  C-x  C-c  C-p
+                 _              _                        del
+)
+
+;; Keyball layer 1, held with Right Alt.
+(deflayer fkeys
+  _    f11  f12  f13  f14  f15  f16  f17  f18  f19  f20  _
+  _                             _    _    _    _              _
+  _    _    _    _    _         _    mlft mmid mrgt      _
+       _    _    _    _
+                 _              _                        _
+)

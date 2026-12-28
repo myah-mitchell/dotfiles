@@ -17,6 +17,7 @@ This file is for Claude Code sessions working in this dotfiles repo. It records 
 - [Neovim (LazyVim)](#neovim-lazyvim)
 - [Claude Code integration](#claude-code-integration)
 - [Theme](#theme)
+- [Kanata](#kanata)
 - [Plugin risk notes](#plugin-risk-notes)
 - [Pinned-version checks](#pinned-version-checks)
 - [Keeping private strings out of the repo](#keeping-private-strings-out-of-the-repo)
@@ -188,6 +189,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 | `nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
 | `arch` | The `pacman` package, for `~/.config/pacman/makepkg.conf` |
 | `machine-git` | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)) |
+| `kanata` | The `kanata` and `kanata-tray` tools, which bring the `kanata` and `kanata-tray` packages (see [Kanata](#kanata)) |
 | `cargo` | `build = "source"` and `cargo-clean-all` with its weekly timer (see [The cargo preset](#the-cargo-preset)) |
 
 `full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through Windows Alacritty at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running winget or PowerShell.
@@ -540,6 +542,69 @@ Catppuccin Mocha everywhere. Two files render from `palettes/` (see [Templates a
 | `~/.config/eza/theme.yml` | Downloaded by the same tool from `catppuccin/eza`'s mauve variant; not committed |
 
 The zsh-syntax-highlighting theme sets `ZSH_HIGHLIGHT_STYLES`, and `zsh/.zshrc` sources it before the plugin itself, because the plugin only fills in its defaults when the array is unset. The eza theme uses the mauve accent to match Starship's directory segment and Zellij's active tab, and eza finds it through `$EZA_CONFIG_DIR`, set in `zsh/.zshenv`.
+
+## Kanata
+
+The `kanata` preset remaps a laptop's built-in keyboard with [kanata](https://github.com/jtroo/kanata) so it has a similar layout to the Keyball66. It's opt-in: only a machine someone types on needs it, and a remap on the typing machine already reaches every SSH session from it.
+
+| Path | Holds |
+| --- | --- |
+| `kanata/kanata.kbd` | The keymap, linked to `~/.config/kanata/kanata.kbd` |
+| `kanata-tray/kanata-tray/kanata-tray.toml` | One kanata-tray preset that runs the keymap, with `autorun` on |
+| `kanata-tray/autostart/kanata-tray.desktop.tmpl` | The login autostart entry, templated for the home and bin paths |
+| `scripts/kanata-check.sh` | A manual check of the system setup |
+
+### System setup stays outside dfutil
+
+kanata needs the user in the `input` and `uinput` groups, a udev rule that gives `/dev/uinput` to the `uinput` group, and `libayatana-appindicator` for the tray icon. dfutil installs nothing system-wide (see [Deliberate omissions](#deliberate-omissions)), and a `sudo` prompt would hang a scheduled `dfutil update`, so the README lists those commands as a one-time procedure.
+
+`scripts/kanata-check.sh` isn't a `post_install` or `post_apply` hook. dfutil doesn't print a hook's output, so the check would be silent, and a hook that failed instead would fail every apply on a laptop that isn't set up yet.
+
+### kanata-tray is the only runner
+
+[kanata-tray](https://github.com/rszyma/kanata-tray) starts kanata at login, restarts it after a crash, and shows the active layer. Don't add a systemd unit or a second launcher: kanata grabs the keyboard exclusively, so a second instance fails to start.
+
+The autostart entry sets `KANATA_TRAY_LOG_DIR` to `~/.local/state/kanata-tray`, which the tool's `post_install` creates. Without it, kanata-tray writes its log beside its own binary.
+
+### Tool definitions
+
+- Both tools carry `when = { os = "linux", arch = "x86_64", wsl = false }`. kanata's release zip holds `kanata_linux_x64`, a name that includes the architecture, and `bins` can't vary by platform. kanata-tray publishes no aarch64 Linux build.
+- kanata has no `crate`, although crates.io has one. A source build would produce a binary named `kanata`, which the `bins` entry wouldn't find.
+- The keymap sets `linux-dev-names-include` to the Surface Laptop 4's keyboard, `Microsoft Surface 045E:09AE`. Without the filter, kanata would also grab an external keyboard and stack this keymap on top of its firmware's.
+
+### How the keymap follows the Keyball66
+
+The layer names in `kanata.kbd` map to the Keyball's layers:
+
+| kanata layer | Keyball layer | Held with |
+| --- | --- | --- |
+| `base` | 0 | |
+| `nav` | 3 | `Space` |
+| `fkeys` | 1 | `Right Alt` |
+
+- `defsrc` lists only the keys that change, and `process-unmapped-keys yes` passes the others through kanata so they resolve a pending tap-hold in typed order.
+- Tap-hold uses plain `tap-hold` at 200 ms, which matches QMK's default tapping term and its default of deciding by time alone.
+- The left column is remapped by position: `` ` `` sends Esc, `Tab` sends `` ` ``, and `Caps Lock` sends Tab, as on the Keyball. Everything else is remapped by key name.
+- `V` on the `nav` layer sends Ctrl+P, as the Keyball does.
+- The Keyball holds layer 1 with its Left arrow key. A tap-hold there would stop a held Left arrow from repeating, so the laptop uses `Right Alt`, a key the Keyball doesn't have.
+
+These parts of the Keyball keymap have no equivalent here:
+
+| Keyball feature | Why it's left out |
+| --- | --- |
+| Mouse buttons on the thumb keys | The laptop has a touchpad, and its thumb row is one Space bar |
+| Up on a tapped Right Shift, with Down and Right on the keys beside it | The laptop has arrow keys |
+| Layer 2 and layer 7, and the keys that toggle layer 7 | Not ported |
+
+### Editing the keymap
+
+Check an edit before kanata-tray reloads it:
+
+```bash
+kanata --check --cfg kanata/kanata.kbd
+```
+
+A graphical editor that saves by renaming a new file over the old one, as Kanata Studio does, replaces the link in `~/.config/kanata` with a real file. Open `kanata/kanata.kbd` in the repo checkout instead.
 
 ## Plugin risk notes
 
