@@ -18,6 +18,8 @@ ssh/sockets/
 
 # Local overrides (not tracked)
 *.local
+# The kanata-studio package mirrors ~/.local, which the pattern above matches
+!kanata-studio/.local/
 
 # Secret env vars (tokens, API keys; never commit)
 zsh/.config/zsh/secrets.zsh
@@ -36,3 +38,7 @@ nvim/lazy-lock.json
 
 # Python bytecode from running tests/
 __pycache__/
+
+# Backups and temp files Kanata Studio writes beside the keymap it saves
+kanata/*.bak
+kanata/.kanata-*

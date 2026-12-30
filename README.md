@@ -78,7 +78,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
 | `arch` | On Arch Linux: makepkg settings that stop AUR builds from making separate `-debug` packages |
 | `machine-git` | The GitHub CLI and git settings for Claude Code sessions on this machine: Claude's commits are signed with a key made for the machine, and pushes use a GitHub token limited to chosen repos. Your own git is unchanged |
-| `kanata` | On an x86_64 laptop: [kanata](https://github.com/jtroo/kanata) with a keymap for the built-in keyboard, and a tray icon that starts it at login. Needs the system setup in [Remapping a laptop keyboard](#remapping-a-laptop-keyboard) |
+| `kanata` | On an x86_64 laptop: [kanata](https://github.com/jtroo/kanata) with a keymap for the built-in keyboard, a tray icon that starts it at login, and the [Kanata Studio](https://github.com/helldio/kanata-studio) keymap editor. Needs the system setup in [Remapping a laptop keyboard](#remapping-a-laptop-keyboard) |
 | `cargo` | Builds Rust tools from source instead of downloading them, and adds a weekly timer that cleans stale `target/` directories |
 
 Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude Code, and `base` alone on servers. Add `zsh`, `zellij`, and `nvim` to either of the last two where you want them. Change a host's presets with `dfutil preset select <name>` or `dfutil preset deselect <name>`, then run `dfutil apply`.
@@ -144,6 +144,20 @@ kanata reads the keyboard and types through a virtual one, which takes group mem
 To stop kanata when a keymap goes wrong, hold the physical `Left Ctrl`, `Space`, and `Esc` keys together. The keyboard then works unmapped. To start kanata again, choose the keymap in the kanata-tray menu.
 
 The keymap captures one keyboard by name, `Microsoft Surface 045E:09AE`. On another laptop, run `kanata --list` and put that keyboard's name in `linux-dev-names-include` in `kanata/kanata.kbd`.
+
+### Editing the keymap in Kanata Studio
+
+The preset installs Kanata Studio, a visual editor, with a physical layout for the Surface Laptop 4's keyboard. The layout's top row shows what the function keys send with `Fn`.
+
+1. Open **Kanata Studio** from the application launcher.
+2. Click **Open…** and choose `~/.dotfiles/kanata/kanata.kbd`. Open the file in the repo, not the link in `~/.config/kanata`, which a save would replace with a real file.
+3. Choose **Surface Laptop 4 (US)** in the *Physical layout* list.
+4. Edit the keys, then click **Save**.
+5. Load the saved keymap: in the kanata-tray menu, click **Built-in keyboard** to stop kanata, then click it again.
+
+Leave Studio's *Run* and *Run on Login* options off. kanata-tray already runs kanata, and a second copy fails to start.
+
+Studio has no button that removes a key's binding. Bind the key to itself on the base layer, or to *transparent* on another layer.
 
 ## Migrating from install.sh
 
@@ -297,15 +311,9 @@ The navigation layer, while `Space` is held:
 | Keys | Send |
 | --- | --- |
 | `1` to `0` | F1 to F10 |
-| `-` | = |
-| `\` and `'` | F11 and F12 |
 | `` ` `` | `` ` `` |
 | `H`, `J`, `K`, `L` | Left, Down, Up, Right |
 | `Y`, `U`, `I`, `O` | Home, Page Down, Page Up, End |
-| `A`, `S`, `Z`, `X`, `C` | Ctrl with the same letter |
-| `V` | Ctrl+P |
-| `D` and `F` | Shift+Tab and Tab |
-| `Backspace` | Delete |
 
 The function layer, while `Right Alt` is held:
 

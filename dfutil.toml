@@ -108,6 +108,9 @@ target = ".config/kanata"
 description = "kanata-tray config and its login autostart entry"
 target = ".config"
 
+[packages.kanata-studio]
+description = "Kanata Studio launcher and its Surface Laptop 4 keyboard layout"
+
 # ── Core tools ───────────────────────────────────────────────────────────────
 # dfutil manages its own binary, so `dfutil update` keeps it current. It can't
 # link over a real file, so bootstrap from a copy outside ~/.local/bin (see
@@ -706,6 +709,18 @@ requires = ["kanata"]
 packages = ["kanata-tray"]
 post_install = "mkdir -p \"$HOME/.local/state/kanata-tray\""
 
+# Visual editor for the keymap. The release asset is an AppImage, installed as
+# a single file. Its launcher sets APPIMAGE_EXTRACT_AND_RUN so it runs without
+# the fuse2 system package.
+[tools.kanata-studio]
+description = "Visual editor for kanata keymaps"
+category = "desktop"
+repo = "helldio/kanata-studio"
+when = { os = "linux", arch = "x86_64", wsl = false }
+assets.linux-x86_64 = "KanataStudio-*-x86_64.AppImage"
+requires = ["kanata"]
+packages = ["kanata-studio"]
+
 # ── Presets ──────────────────────────────────────────────────────────────────
 
 [presets.base]
@@ -825,8 +840,8 @@ tools = ["gh", "machine-signing-key"]
 packages = ["machine-git"]
 
 [presets.kanata]
-description = "Kanata and its tray icon, for laptops with a built-in keyboard"
-tools = ["kanata", "kanata-tray"]
+description = "Kanata, its tray icon, and a visual keymap editor, for laptops"
+tools = ["kanata", "kanata-tray", "kanata-studio"]
 
 [presets.cargo]
 description = "Build Rust tools from source, and clean stale target dirs weekly"
