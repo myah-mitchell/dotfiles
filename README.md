@@ -297,15 +297,9 @@ The navigation layer, while `Space` is held:
 | Keys | Send |
 | --- | --- |
 | `1` to `0` | F1 to F10 |
-| `-` | = |
-| `\` and `'` | F11 and F12 |
 | `` ` `` | `` ` `` |
 | `H`, `J`, `K`, `L` | Left, Down, Up, Right |
 | `Y`, `U`, `I`, `O` | Home, Page Down, Page Up, End |
-| `A`, `S`, `Z`, `X`, `C` | Ctrl with the same letter |
-| `V` | Ctrl+P |
-| `D` and `F` | Shift+Tab and Tab |
-| `Backspace` | Delete |
 
 The function layer, while `Right Alt` is held:
 

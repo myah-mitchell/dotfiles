@@ -585,7 +585,6 @@ The layer names in `kanata.kbd` map to the Keyball's layers:
 - `defsrc` lists only the keys that change, and `process-unmapped-keys yes` passes the others through kanata so they resolve a pending tap-hold in typed order.
 - Tap-hold uses plain `tap-hold` at 200 ms, which matches QMK's default tapping term and its default of deciding by time alone.
 - The left column is remapped by position: `` ` `` sends Esc, `Tab` sends `` ` ``, and `Caps Lock` sends Tab, as on the Keyball. Everything else is remapped by key name.
-- `V` on the `nav` layer sends Ctrl+P, as the Keyball does.
 - The Keyball holds layer 1 with its Left arrow key. A tap-hold there would stop a held Left arrow from repeating, so the laptop uses `Right Alt`, a key the Keyball doesn't have.
 
 These parts of the Keyball keymap have no equivalent here:
@@ -594,6 +593,7 @@ These parts of the Keyball keymap have no equivalent here:
 | --- | --- |
 | Mouse buttons on the thumb keys | The laptop has a touchpad, and its thumb row is one Space bar |
 | Up on a tapped Right Shift, with Down and Right on the keys beside it | The laptop has arrow keys |
+| In layer 3: the Ctrl shortcuts on A, S, Z, X, C, and V, Shift+Tab and Tab on D and F, F11 on `\` and F12 on `'`, = on `-`, and Delete on Backspace | Left out by choice; on the laptop those keys keep their base-layer meaning while `Space` is held |
 | Layer 2 and layer 7, and the keys that toggle layer 7 | Not ported |
 
 ### Editing the keymap
