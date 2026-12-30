@@ -189,7 +189,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 | `nushell` | `nu`, `nushell-extras`, the `nushell` package, and the nushell init script |
 | `arch` | The `pacman` package, for `~/.config/pacman/makepkg.conf` |
 | `machine-git` | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)) |
-| `kanata` | The `kanata` and `kanata-tray` tools, which bring the `kanata` and `kanata-tray` packages (see [Kanata](#kanata)) |
+| `kanata` | The `kanata`, `kanata-tray`, and `kanata-studio` tools, which bring the packages of the same names (see [Kanata](#kanata)) |
 | `cargo` | `build = "source"` and `cargo-clean-all` with its weekly timer (see [The cargo preset](#the-cargo-preset)) |
 
 `full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through Windows Alacritty at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running winget or PowerShell.
@@ -209,7 +209,7 @@ Each package is a top-level directory with a `[packages.<name>]` entry in `dfuti
 ~/.claude/settings.json           -> ~/.dotfiles/claude/settings.json
 ```
 
-The `bash`, `zsh`, and `git` packages set no `target`, because their files go to more than one place. Every other package sets one.
+The `bash`, `zsh`, `git`, and `kanata-studio` packages set no `target`, because their files go to more than one place. Every other package sets one.
 
 - A package can hold a `.linkignore` (one glob per line, `#` comments) listing files not to link, as paths inside the package. `yazi/.linkignore` excludes `flavors/*` and `plugins/*`, which `ya pkg` manages at runtime (yazi's `post_install` runs `scripts/yazi-packages.sh`).
 - If a real file is at a target path, dfutil moves it to `<target>.bak.<timestamp>` before linking. A link into a content repo checkout, such as one left by another installer, is replaced without a backup.
@@ -552,6 +552,8 @@ The `kanata` preset remaps a laptop's built-in keyboard with [kanata](https://gi
 | `kanata/kanata.kbd` | The keymap, linked to `~/.config/kanata/kanata.kbd` |
 | `kanata-tray/kanata-tray/kanata-tray.toml` | One kanata-tray preset that runs the keymap, with `autorun` on |
 | `kanata-tray/autostart/kanata-tray.desktop.tmpl` | The login autostart entry, templated for the home and bin paths |
+| `kanata-studio/.config/kanata-studio/layouts/surface-laptop-4.json` | Kanata Studio's physical layout for the Surface Laptop 4 keyboard |
+| `kanata-studio/.local/share/applications/kanata-studio.desktop.tmpl` | The launcher entry for Kanata Studio |
 | `scripts/kanata-check.sh` | A manual check of the system setup |
 
 ### System setup stays outside dfutil
@@ -568,8 +570,9 @@ The autostart entry sets `KANATA_TRAY_LOG_DIR` to `~/.local/state/kanata-tray`, 
 
 ### Tool definitions
 
-- Both tools carry `when = { os = "linux", arch = "x86_64", wsl = false }`. kanata's release zip holds `kanata_linux_x64`, a name that includes the architecture, and `bins` can't vary by platform. kanata-tray publishes no aarch64 Linux build.
+- All three tools carry `when = { os = "linux", arch = "x86_64", wsl = false }`. kanata's release zip holds `kanata_linux_x64`, a name that includes the architecture, and `bins` can't vary by platform. kanata-tray publishes no aarch64 Linux build.
 - kanata has no `crate`, although crates.io has one. A source build would produce a binary named `kanata`, which the `bins` entry wouldn't find.
+- `kanata-studio` installs the release's AppImage as a single file. An AppImage normally needs the `fuse2` system package, so the launcher entry sets `APPIMAGE_EXTRACT_AND_RUN=1`, which unpacks it to a temporary directory on each start instead. From a terminal, run `kanata-studio --appimage-extract-and-run`.
 - The keymap sets `linux-dev-names-include` to the Surface Laptop 4's keyboard, `Microsoft Surface 045E:09AE`. Without the filter, kanata would also grab an external keyboard and stack this keymap on top of its firmware's.
 
 ### How the keymap follows the Keyball66
@@ -604,7 +607,16 @@ Check an edit before kanata-tray reloads it:
 kanata --check --cfg kanata/kanata.kbd
 ```
 
-A graphical editor that saves by renaming a new file over the old one, as Kanata Studio does, replaces the link in `~/.config/kanata` with a real file. Open `kanata/kanata.kbd` in the repo checkout instead.
+### Kanata Studio
+
+[Kanata Studio](https://github.com/helldio/kanata-studio) is a young, single-author visual editor. The tool installs its prebuilt release, which dfutil checks against the release's checksum list.
+
+- Studio saves by renaming a new file over the old one, which replaces a link with a real file. Open `kanata/kanata.kbd` in the repo checkout, never the link in `~/.config/kanata`.
+- Studio writes a `.bak` copy and `.kanata-*` temporary files beside the keymap. `.gitignore` covers both.
+- Studio's *Run* and *Run on Login* options start their own kanata. Leave them off (see [kanata-tray is the only runner](#kanata-tray-is-the-only-runner)).
+- Studio edits a key only when `defsrc` lists it, and adds a key to `defsrc` and to every layer the first time it's bound. It can't take one out again; do that in a text editor.
+
+The layout file follows the format in Studio's README. Its first row isn't a physical row: it shows what F2 to F12 and Del send with `Fn` held, each above its key. The position above F1 is a passive `fn` marker, because that key toggles the keyboard backlight and kanata has no name for it. The `kanata-studio` package sets no `target`, because its files go to `~/.config` and `~/.local/share`.
 
 ## Plugin risk notes
 
