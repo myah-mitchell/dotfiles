@@ -73,7 +73,8 @@ zellij itself is also temporarily installed from the `myah-mitchell/zellij` fork
 
 `zellij terminal` opens Zellij in its own window, with no other terminal emulator. Only the glibc build can do that: the static musl build that `[tools.zellij]` installs has the subcommand but exits with an error. `[tools.zellij-terminal]` installs the glibc build of the same fork, which is also the full multiplexer, and needs glibc 2.39 or later.
 
-- Both tools link `~/.local/bin/zellij`, so a host selects one. With both selected, whichever installs second fails, because dfutil won't replace another tool's link. dfutil has no way to declare two tools as alternatives, so no preset lists `zellij-terminal`; the host swaps them in `host.toml` (the [README](README.md#zellij-in-its-own-window) has the commands).
+- Both tools link `~/.local/bin/zellij`, so a host gets one. `replaces = ["zellij"]` drops `zellij` wherever `zellij-terminal` is selected, and brings it back when it no longer is. `replaces` needs dfutil 0.1.1 or newer: 0.1.0 ignores the key, so installing `zellij-terminal` there fails with the link already taken.
+- Don't add `zellij-terminal` to the `zellij` preset. It would replace `zellij` on every host with that preset, including hosts with no desktop or an older glibc. A host turns it on with `dfutil install zellij-terminal`.
 - The two tools share a `repo` and `pin`. Change them together.
 - The pinned release must have a `linux-gnu` archive. The fork's `builds.toml`, on its `fork-tooling` branch, lists the targets of each build series.
 - `post_install` runs Zellij's own `setup --install-desktop-entry`, which writes a launcher for `~/.local/bin/zellij` and its icons. dfutil doesn't track those files, so uninstalling the tool leaves them. A launcher that already exists is left alone.

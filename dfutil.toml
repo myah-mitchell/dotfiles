@@ -151,19 +151,21 @@ assets.linux-x86_64 = "zellij-x86_64-unknown-linux-musl.tar.gz"
 
 # The same fork built against glibc, which can also open Zellij's own window
 # (`zellij terminal`). The static musl build above can't. Needs glibc 2.39 or
-# later. It links the same zellij binary, so a host picks one of the two: no
-# preset lists this one, and a host that wants it uninstalls zellij first.
+# later. It links the same zellij binary, so `replaces` takes the build above
+# off a host that selects this one. No preset lists it: `dfutil install
+# zellij-terminal` turns it on for a host.
 # Keep repo and pin the same as [tools.zellij].
 # ZELLIJ_DESKTOP_INTEGRATION=on writes the launcher even when dfutil runs over
 # SSH or from its timer, where Zellij would otherwise find no desktop and fail.
 [tools.zellij-terminal]
-description = "Zellij with its own terminal window (replaces zellij)"
+description = "Zellij with its own terminal window"
 category = "zellij"
 packages = ["zellij"]
 repo = "myah-mitchell/zellij"
 pin = "fork-ea-v0.46.7-*"
 assets.linux-x86_64 = "zellij-x86_64-unknown-linux-gnu.tar.gz"
 bins = ["zellij"]
+replaces = ["zellij"]
 post_install = "ZELLIJ_DESKTOP_INTEGRATION=on \"$DFUTIL_BIN_DIR/zellij\" setup --install-desktop-entry"
 
 [tools.nu]

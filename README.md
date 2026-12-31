@@ -85,17 +85,23 @@ Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude
 
 ### Zellij in its own window
 
-The `zellij` preset installs a build that runs inside another terminal, such as Alacritty. The `zellij-terminal` tool replaces it with a build that also opens its own window, using the same config and plugins. It needs x86_64 Linux with a desktop and glibc 2.39 or later (Ubuntu 24.04, Debian 13).
+The `zellij` preset installs a build that runs inside another terminal, such as Alacritty. The `zellij-terminal` tool replaces it with a build that also opens its own window, using the same config and plugins. It needs x86_64 Linux with a desktop, glibc 2.39 or later (Ubuntu 24.04, Debian 13), and dfutil 0.1.1 or later.
 
-Swap the two tools:
+Remove any launcher the current build made, since the new build doesn't overwrite one, then install the tool. It takes the place of the `zellij` tool:
 
 ```bash
 ZELLIJ_DESKTOP_INTEGRATION=on zellij setup --uninstall-desktop-entry
-dfutil uninstall zellij
 dfutil install zellij-terminal
 ```
 
-Then quit any running Zellij sessions, which are still on the old build. Open **Zellij** from the application menu, or run `zellij terminal`. To go back, run the same commands with the two tool names swapped.
+Then quit any running Zellij sessions, which are still on the old build. Open **Zellij** from the application menu, or run `zellij terminal`.
+
+To go back, remove the launcher and uninstall the tool, which reinstalls the `zellij` tool:
+
+```bash
+ZELLIJ_DESKTOP_INTEGRATION=on zellij setup --uninstall-desktop-entry
+dfutil uninstall zellij-terminal
+```
 
 ## Keeping a machine up to date
 
