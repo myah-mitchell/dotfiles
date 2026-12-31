@@ -81,7 +81,7 @@ zellij itself is also temporarily installed from the `myah-mitchell/zellij` fork
 
 #### Font and colors
 
-The window doesn't read Alacritty's config, so the `terminal` block in `config.kdl.tmpl` sets its font and its sixteen ANSI colors to match `alacritty/`. Without the block, the window uses a system monospace font and the standard ANSI colors, which shows in any program that uses the terminal's own colors, such as dfutil. Programs that send exact RGB colors look right either way. Change the font size and weight in both places.
+The `terminal` block in `config.kdl.tmpl` sets the window's font and its sixteen ANSI colors. Without the block, the window uses a system monospace font and the standard ANSI colors, which shows in any program that uses the terminal's own colors, such as dfutil. Programs that send exact RGB colors look right either way.
 
 ### Plugin permission pre-seeding
 
@@ -206,7 +206,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 | `kanata` | The `kanata`, `kanata-tray`, and `kanata-studio` tools, which bring the packages of the same names (see [Kanata](#kanata)) |
 | `cargo` | `build = "source"` and `cargo-clean-all` with its weekly timer (see [The cargo preset](#the-cargo-preset)) |
 
-`full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through Windows Alacritty at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running winget or PowerShell.
+`full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through a Windows terminal at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running PowerShell.
 
 `zellij` extends `zsh` because Zellij opens zsh in its panes and `.zshrc` is what starts it. Configs in `base` can't assume `zsh`, `zellij`, or `nvim`. `.zshenv` and `.bashrc` set `EDITOR` to the first of `nvim`, `vim`, `vi`, and `nano` on the host, `.gitconfig` sets no `core.editor` so git follows it, and zsh starts Zellij only when it's installed. In the `nvim` package, `zellij-nav.nvim` loads only when `zellij` is on `PATH`.
 
@@ -274,7 +274,7 @@ A tool installs the newest stable release unless it has a `pin`.
 | `nushell-extras` | `script` | The Nushell theme and an empty `secrets.nu`, in the `nushell` preset |
 | `full-marker` | `script` | Creates `~/.local/state/dotfiles/full-install`, which Neovim reads, and removes it on uninstall |
 | `ssh-dirs` | `script` | Creates `~/.ssh/sockets` and runs `chmod 700 ~/.ssh`; `ssh/config`'s `ControlPath` needs the directory, or multiplexed connections fail |
-| `windows-setup` | `script` | `when = { wsl = true }`; `scripts/windows-setup.sh` checks WSL interop, finds the distro, converts the rendered Alacritty config's path, then calls `windows-setup.ps1` |
+| `windows-setup` | `script` | `when = { wsl = true }`; `scripts/windows-setup.sh` checks WSL interop, then calls `windows-setup.ps1`, which installs the Nerd Font on Windows |
 | `rustup` | `script` | Rust toolchain bootstrap, selected through `settings.build_requires` |
 | `cargo-clean-all` | `cargo` | Deletes stale `target/` directories; `post_install` writes its systemd timer |
 
@@ -302,16 +302,14 @@ dfutil renders `*.tmpl` files with `{{ name }}` placeholders and drops the suffi
 
 - `config.kdl.tmpl` uses `{{ home }}` for the four script paths, `{{ prefix }}` for the plugin locations, `{{ palette.<name> }}` for every color, and `{{ font.family }}` for the Zellij terminal's font.
 - `starship.toml.tmpl` renders its palette block from the active palette, under the name `catppuccin`, since the block follows the active flavor.
-- `alacritty.toml.tmpl` uses `{{ font.family }}` for its four font families.
 
-`dfutil font set <name>` installs another Nerd Font on one host and re-renders `alacritty.toml.tmpl` and `config.kdl.tmpl`; `dfutil font list` shows the names. The setting needs dfutil 0.0.5 or newer, and an older one refuses to load the config. Alacritty asks for the Light and SemiBold weights, so a font without them (Hack, for one) shows its nearest weight instead.
+`dfutil font set <name>` installs another Nerd Font on one host and re-renders `config.kdl.tmpl`; `dfutil font list` shows the names. The setting needs dfutil 0.0.5 or newer, and an older one refuses to load the config. The Zellij terminal asks for the Light and SemiBold weights, so a font without them (Hack, for one) shows its nearest weight instead.
 
 VS Code's `editor.fontFamily` and `windows-setup.ps1` name JetBrainsMono directly and don't follow the setting. VS Code writes to its own settings file, and Windows installs its fonts separately.
 
 `dfutil palette set catppuccin-latte` recolors only `config.kdl.tmpl` and `starship.toml.tmpl`. These stay Mocha, deliberately untemplated:
 
 - `zellij/themes/catppuccin_mm.kdl` holds tweaked values such as `#bb5471`.
-- `alacritty/themes/catppuccin-mocha.toml` is imported by name, and Windows Alacritty reads it through the NTFS link (see [WSL2](#wsl2)).
 - `git/.gitconfig` mixes Mocha values with derived colors such as `#663f52`.
 - `ripgrep/ripgreprc` uses `0xRR,0xGG,0xBB`.
 - `zsh/.zshenv`'s `FZF_DEFAULT_OPTS` block, because `.zshenv` is sourced by every zsh invocation and a rendered link adds a moving part to it.
@@ -366,36 +364,26 @@ delta publishes no aarch64 musl build and no x86_64 macOS build, so its `assets`
 
 ## WSL2
 
-### Alacritty config symlink
+### The Windows font
 
-Alacritty runs natively on Windows and reads `%APPDATA%\alacritty\alacritty.toml`. The `windows-setup` tool, in the `windows` and `full` presets, creates an NTFS symlink from there into the WSL2 filesystem, at the config dfutil rendered from `alacritty.toml.tmpl`:
+A Windows terminal draws with fonts installed on Windows, so the `windows-setup` tool, in the `windows` and `full` presets, installs the JetBrainsMono Nerd Font there: the `JetBrainsMonoNerdFont*` files (NF, NFM, NFP), not the NL no-ligature variant. `scripts/windows-setup.sh` checks WSL interop and calls `windows-setup.ps1`. The script never fails the run; every problem is a warning. Choose the font in the Windows terminal's own settings.
 
-```text
-%APPDATA%\alacritty\alacritty.toml
-  -> \\wsl.localhost\<distro>\home\<user>\.local\share\dfutil\rendered\main\alacritty\.config\alacritty\alacritty.toml   (NTFS symlink, created by windows-setup.ps1 through powershell.exe)
-```
-
-`scripts/windows-setup.sh` builds that target. It checks WSL interop, finds the distro name, resolves `~/.config/alacritty/alacritty.toml` to the rendered file, and converts that path: one under `/mnt/<drive>` becomes a drive path, anything else a `\\wsl.localhost\<distro>` path. The link can't point at the repo, whose file is an unrendered template. Then it calls `windows-setup.ps1`, which also installs Alacritty with winget and the JetBrainsMono Nerd Font: the `JetBrainsMonoNerdFont*` files (NF, NFM, NFP), not the NL no-ligature variant. The script never fails the run; every problem is a warning.
-
-The NTFS symlink needs Windows Developer Mode. Without it, `windows-setup.ps1` falls back to `Copy-Item`, so the config is a plain copy instead of a live link, and it prints a manual fallback if that fails too. The tool's `version` never changes, so a plain `dfutil apply` doesn't rerun it: run `dfutil reinstall windows-setup` to refresh the copy after an edit or a font change. To rerun it on every WSL host, raise the number in its `version` in `dfutil.toml`.
+The tool's `version` never changes, so a plain `dfutil apply` doesn't rerun it. Run `dfutil reinstall windows-setup` to rerun it on one host, or raise the number in its `version` in `dfutil.toml` to rerun it on every WSL host.
 
 ### Clipboard
 
-Three layers keep everything in sync with the Windows clipboard. Zellij and Neovim both copy through `zellij/scripts/clip-clean.py` rather than `clip.exe`, so Nerd Font glyphs in copied text (branch icons, status pills) don't paste as tofu boxes somewhere without the font.
+Two layers keep everything in sync with the Windows clipboard. Zellij and Neovim both copy through `zellij/scripts/clip-clean.py` rather than `clip.exe`, so Nerd Font glyphs in copied text (branch icons, status pills) don't paste as tofu boxes somewhere without the font.
 
 | Layer | Setting |
 | --- | --- |
 | Zellij | `copy_on_select true` and `copy_command` pointing at `clip-clean.py`. `copy_clipboard "system"` stays as an inert fallback while `copy_command` is set. |
-| Alacritty | `save_to_clipboard = true`, so mouse selections copy |
 | Neovim | `vim.opt.clipboard = "unnamedplus"`, with `vim.g.clipboard.copy` pointing at `clip-clean.py` and paste through PowerShell `Get-Clipboard` (in `autocmds.lua`) |
 
 `clip-clean.py` must stay executable, and `config.kdl.tmpl` renders its path from `{{ home }}`. A missing exec bit fails silently; see [Executable scripts](#executable-scripts).
 
-### WSL2 detection and distro name
+### WSL2 detection
 
 dfutil detects WSL2 itself. Only under WSL2 does `windows-setup` run (`when = { wsl = true }`); on native Linux, dfutil's built-in `nerd-font` tool installs the Nerd Font instead.
-
-The `\\wsl.localhost\<distro>\...` path for the Alacritty target comes from `$WSL_DISTRO_NAME`, which WSL sets for the session. The fallback, `wsl.exe --list --running --quiet | head -1`, is unreliable when more than one distro is registered or running, since list order doesn't guarantee the current distro comes first. A wrong guess silently points the config at a path that doesn't exist and leaves `%APPDATA%\alacritty\alacritty.toml` missing, which breaks `Ctrl+C` and OSC52 copy in the shell with no obvious error.
 
 ## Neovim (LazyVim)
 
@@ -544,7 +532,6 @@ Catppuccin Mocha everywhere. Two files render from `palettes/` (see [Templates a
 | Location | Holds |
 | --- | --- |
 | `palettes/catppuccin-<flavor>.toml` | The color names the two templates fill in |
-| `alacritty/themes/catppuccin-mocha.toml` | Terminal colors (the source of truth) |
 | `git/.gitconfig` | Inline colors for diff and status output, plus the `[delta]` style keys |
 | `starship/starship.toml.tmpl` | The full palette, rendered into `[palettes.catppuccin]` at the bottom |
 | `ripgrep/ripgreprc` | Match and line highlight colors |

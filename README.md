@@ -21,7 +21,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 
 | Layer | Tool |
 | --- | --- |
-| Terminal | [Alacritty](https://alacritty.org/) |
+| Terminal | Any terminal emulator, or Zellij's own window with the `zellij-terminal` tool |
 | Shell | [zsh](https://www.zsh.org/) |
 | Prompt | [Starship](https://starship.rs/) |
 | Multiplexer | [Zellij](https://zellij.dev/), with zjstatus and zjhints status bars |
@@ -73,7 +73,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | `zellij` | `zsh`, plus Zellij with its plugins and config. zsh starts it in every new terminal |
 | `nvim` | Neovim with its config, and the tree-sitter CLI its parsers need. Without it, the editor is `vim`, `vi`, or `nano`, whichever the host has |
 | `claude` | Claude Code, Node.js, ccstatusline, and claude-swap |
-| `windows` | Under WSL2 only: Alacritty and the Nerd Font on the Windows side, and a link from Windows Alacritty's config to the one deployed in WSL |
+| `windows` | Under WSL2 only: the Nerd Font on the Windows side |
 | `full` | `claude`, `zellij`, `nvim`, and `windows`, plus PowerShell and Neovim's heavier language servers (about 460MB) |
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
 | `arch` | On Arch Linux: makepkg settings that stop AUR builds from making separate `-debug` packages |
@@ -85,7 +85,7 @@ Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude
 
 ### Zellij in its own window
 
-The `zellij` preset installs a build that runs inside another terminal, such as Alacritty. The `zellij-terminal` tool replaces it with a build that also opens its own window, using the same config and plugins. It needs x86_64 Linux with a desktop, glibc 2.39 or later (Ubuntu 24.04, Debian 13), and dfutil 0.1.1 or later.
+The `zellij` preset installs a build that runs inside another terminal. The `zellij-terminal` tool replaces it with a build that also opens its own window, using the same config and plugins. It needs x86_64 Linux with a desktop, glibc 2.39 or later (Ubuntu 24.04, Debian 13), and dfutil 0.1.1 or later.
 
 Remove any launcher the current build made, since the new build doesn't overwrite one, then install the tool. It takes the place of the `zellij` tool:
 
