@@ -79,6 +79,10 @@ zellij itself is also temporarily installed from the `myah-mitchell/zellij` fork
 - The pinned release must have a `linux-gnu` archive. The fork's `builds.toml`, on its `fork-tooling` branch, lists the targets of each build series.
 - `post_install` runs Zellij's own `setup --install-desktop-entry`, which writes a launcher for `~/.local/bin/zellij` and its icons. dfutil doesn't track those files, so uninstalling the tool leaves them. A launcher that already exists is left alone.
 
+#### Font and colors
+
+The window doesn't read Alacritty's config, so the `terminal` block in `config.kdl.tmpl` sets its font and its sixteen ANSI colors to match `alacritty/`. Without the block, the window uses a system monospace font and the standard ANSI colors, which shows in any program that uses the terminal's own colors, such as dfutil. Programs that send exact RGB colors look right either way. Change the font size and weight in both places.
+
 ### Plugin permission pre-seeding
 
 Each plugin's `request_permission()` needs a one-time interactive approval, shown in the plugin's own pane. zjstatus and zellij-autolock live in unfocused, size-1, borderless panes, so that prompt is easy never to see, and the plugin then sits inert with no error. Each plugin's `post_install` in `dfutil.toml` runs `scripts/zellij-seed-permissions.sh` with the plugin's scope list, which pre-writes the grants to `~/.cache/zellij/permissions.kdl` without touching grants for other plugins. If a plugin bump starts requesting new permission scopes, update that list: the next run adds any scope missing from that plugin's existing block and keeps scopes approved by hand.
@@ -296,11 +300,11 @@ cargo-sweep is the better-known tool, but its README marks it unmaintained and r
 
 dfutil renders `*.tmpl` files with `{{ name }}` placeholders and drops the suffix on deploy. The rendered file lands in `~/.local/share/dfutil/rendered/`, and the home path links to it. Edits made through the link land in the rendered copy; `dfutil capture` copies them back into the template, and `dfutil sync` and `dfutil update` capture first.
 
-- `config.kdl.tmpl` uses `{{ home }}` for the four script paths, `{{ prefix }}` for the plugin locations, and `{{ palette.<name> }}` for every color.
+- `config.kdl.tmpl` uses `{{ home }}` for the four script paths, `{{ prefix }}` for the plugin locations, `{{ palette.<name> }}` for every color, and `{{ font.family }}` for the Zellij terminal's font.
 - `starship.toml.tmpl` renders its palette block from the active palette, under the name `catppuccin`, since the block follows the active flavor.
 - `alacritty.toml.tmpl` uses `{{ font.family }}` for its four font families.
 
-`dfutil font set <name>` installs another Nerd Font on one host and re-renders `alacritty.toml.tmpl`; `dfutil font list` shows the names. The setting needs dfutil 0.0.5 or newer, and an older one refuses to load the config. Alacritty asks for the Light and SemiBold weights, so a font without them (Hack, for one) shows its nearest weight instead.
+`dfutil font set <name>` installs another Nerd Font on one host and re-renders `alacritty.toml.tmpl` and `config.kdl.tmpl`; `dfutil font list` shows the names. The setting needs dfutil 0.0.5 or newer, and an older one refuses to load the config. Alacritty asks for the Light and SemiBold weights, so a font without them (Hack, for one) shows its nearest weight instead.
 
 VS Code's `editor.fontFamily` and `windows-setup.ps1` name JetBrainsMono directly and don't follow the setting. VS Code writes to its own settings file, and Windows installs its fonts separately.
 
@@ -545,7 +549,7 @@ Catppuccin Mocha everywhere. Two files render from `palettes/` (see [Templates a
 | `starship/starship.toml.tmpl` | The full palette, rendered into `[palettes.catppuccin]` at the bottom |
 | `ripgrep/ripgreprc` | Match and line highlight colors |
 | `zsh/.zshenv` | The `FZF_DEFAULT_OPTS` colors |
-| `zellij/config.kdl.tmpl` | zjstatus and zjhints colors, inline |
+| `zellij/config.kdl.tmpl` | zjstatus and zjhints colors, and the Zellij terminal's sixteen ANSI colors, inline |
 | `zellij/themes/catppuccin_mm.kdl` | The Zellij UI theme, a locally tweaked variant referenced as `theme "catppuccin_mm"` |
 | `~/.config/zsh/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh` | Downloaded by the `catppuccin-themes` tool from `catppuccin/zsh-syntax-highlighting`; not committed |
 | `~/.config/bat/themes/Catppuccin Mocha.tmTheme` | Downloaded by the same tool from `catppuccin/bat`; not committed |

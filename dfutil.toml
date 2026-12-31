@@ -795,7 +795,6 @@ packages = [
   "lazygit",
   "tealdeer",
   "ssh",
-  "alacritty",
   "claude",
   "ccstatusline",
   "vscode",

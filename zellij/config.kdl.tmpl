@@ -39,6 +39,38 @@ ui {
     }
 }
 
+// -- Zellij terminal -----------------------------------------------------------
+// Font and colors for the window `zellij terminal` opens. Inside another
+// terminal emulator, that emulator's own settings apply and these do nothing.
+// Font, size, weight, and the sixteen colors match alacritty/. Bold text is
+// drawn 300 heavier than font_weight, which is SemiBold.
+terminal {
+    font        "{{ font.family }}"
+    font_size   10
+    font_weight "light"
+    theme {
+        foreground     "{{ palette.text }}"
+        background     "{{ palette.base }}"
+        cursor         "{{ palette.rosewater }}"
+        black          "{{ palette.surface1 }}"
+        red            "{{ palette.red }}"
+        green          "{{ palette.green }}"
+        yellow         "{{ palette.yellow }}"
+        blue           "{{ palette.blue }}"
+        magenta        "{{ palette.pink }}"
+        cyan           "{{ palette.teal }}"
+        white          "{{ palette.subtext1 }}"
+        bright_black   "{{ palette.surface2 }}"
+        bright_red     "{{ palette.red }}"
+        bright_green   "{{ palette.green }}"
+        bright_yellow  "{{ palette.yellow }}"
+        bright_blue    "{{ palette.blue }}"
+        bright_magenta "{{ palette.pink }}"
+        bright_cyan    "{{ palette.teal }}"
+        bright_white   "{{ palette.subtext0 }}"
+    }
+}
+
 // -- Plugins -------------------------------------------------------------------
 // zellij-autolock: auto-switches to built-in locked mode when nvim/hx are
 // focused, allowing Ctrl+hjkl to pass through to those editors uninterrupted.
