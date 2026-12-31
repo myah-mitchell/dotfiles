@@ -177,7 +177,7 @@ plugins {
         mode_enter_search  "#[bg=$pill_bg,fg=$pill_entser,bold] ENTSER #[bg=$pill_entser,fg=$pill_icon,bold] 󰛭 #[fg=$pill_entser]"
         mode_search        "#[bg=$pill_bg,fg=$pill_search,bold] SEARCH #[bg=$pill_search,fg=$pill_icon,bold] 󰍉 #[fg=$pill_search]"
         mode_rename_tab    "#[bg=$pill_bg,fg=$pill_rentab,bold] RENTAB #[bg=$pill_rentab,fg=$pill_icon,bold] 󰑕 #[fg=$pill_rentab]"
-        mode_rename_pane   "#[bg=$pill_bg,fg=$pill_renpan,bold] RENPAN #[bg=$pill_renpan,fg=$pill_icon,bold] 󰏫 #[fg=$pill_renpan]"
+        mode_rename_pane   "#[bg=$pill_bg,fg=$pill_renpane,bold] RENPAN #[bg=$pill_renpane,fg=$pill_icon,bold] 󰏫 #[fg=$pill_renpane]"
         mode_session       "#[bg=$pill_bg,fg=$pill_session,bold] SESION #[bg=$pill_session,fg=$pill_icon,bold] 󰍺 #[fg=$pill_session]"
         mode_move          "#[bg=$pill_bg,fg=$pill_move,bold]  MOVE  #[bg=$pill_move,fg=$pill_icon,bold] 󰆾 #[fg=$pill_move]"
         mode_prompt        "#[bg=$pill_bg,fg=$pill_prompt,bold] PROMPT #[bg=$pill_prompt,fg=$pill_icon,bold] 󰞷 #[fg=$pill_prompt]"
@@ -194,8 +194,8 @@ plugins {
 
         // Limit tab display count
         tab_display_count         "9"  // limit to showing tabs
-        tab_truncate_start_format "#[fg=$tab_trunk]#[bg=$tab_trunk,fg=$pill_icon,bold]< #[bg=$pill_bg,fg=$tab_trunk,bold] +{count}#[fg=$pill_bg] "
-        tab_truncate_end_format   " #[fg=$tab_trunk]#[bg=$tab_trunk,fg=$pill_icon,bold]> #[bg=$pill_bg,fg=$tab_trunk,bold] +{count}#[fg=$pill_bg]"
+        tab_truncate_start_format "#[fg=$tab_trunc]#[bg=$tab_trunc,fg=$pill_icon,bold]< #[bg=$pill_bg,fg=$tab_trunc,bold] +{count}#[fg=$pill_bg] "
+        tab_truncate_end_format   " #[fg=$tab_trunc]#[bg=$tab_trunc,fg=$pill_icon,bold]> #[bg=$pill_bg,fg=$tab_trunc,bold] +{count}#[fg=$pill_bg]"
 
         // Format notifications pill
         notification_format_unread           "#[fg=$pill_notify]#[bg=$pill_notify,fg=$pill_icon,dim] #[bg=$pill_bg,fg=$pill_notify,bold] {message} #[fg=$pill_bg]"
@@ -233,6 +233,15 @@ plugins {
         command_host_format      "{stdout}"
         command_host_interval    "0"
         command_host_rendermode  "static"
+    }
+    zjtabs location="file:~/.local/share/zellij/plugins/zjtabs.wasm" {
+        color_theme "catppuccin-mocha"
+        format_theme "pills"
+    }
+    zjtaskbar location="file:~/.local/share/zellij/plugins/zjtaskbar.wasm" {
+        color_theme "catppuccin-mocha"
+        format_theme "pills"
+        tray "session clock"
     }
     zjhints location="file:{{ prefix }}/share/zellij/plugins/zjhints.wasm" {
 
@@ -349,7 +358,7 @@ plugins {
         mode_format_enter_search  "#[bg=$pill_bg,fg=$pill_entser,bold] ENTSER #[bg=$pill_entser,fg=$pill_icon,bold] 󰛭 #[fg=$pill_entser] "
         mode_format_search        "#[bg=$pill_bg,fg=$pill_search,bold] SEARCH #[bg=$pill_search,fg=$pill_icon,bold] 󰍉 #[fg=$pill_search] "
         mode_format_rename_tab    "#[bg=$pill_bg,fg=$pill_rentab,bold] RENTAB #[bg=$pill_rentab,fg=$pill_icon,bold] 󰑕 #[fg=$pill_rentab] "
-        mode_format_rename_pane   "#[bg=$pill_bg,fg=$pill_renpan,bold] RENPAN #[bg=$pill_renpan,fg=$pill_icon,bold] 󰏫 #[fg=$pill_renpan] "
+        mode_format_rename_pane   "#[bg=$pill_bg,fg=$pill_renpane,bold] RENPAN #[bg=$pill_renpane,fg=$pill_icon,bold] 󰏫 #[fg=$pill_renpane] "
         mode_format_session       "#[bg=$pill_bg,fg=$pill_session,bold] SESION #[bg=$pill_session,fg=$pill_icon,bold] 󰍺 #[fg=$pill_session] "
         mode_format_move          "#[bg=$pill_bg,fg=$pill_move,bold]  MOVE  #[bg=$pill_move,fg=$pill_icon,bold] 󰆾 #[fg=$pill_move] "
         mode_format_prompt        "#[bg=$pill_bg,fg=$pill_prompt,bold] PROMPT #[bg=$pill_prompt,fg=$pill_icon,bold] 󰞷 #[fg=$pill_prompt] "

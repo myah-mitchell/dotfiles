@@ -49,7 +49,7 @@ The result: `Ctrl+hjkl` moves between Zellij panes in the terminal, between Neov
 
 ## Zellij status bar and plugin loading
 
-`zellij/layouts/default.kdl` renders a zjstatus bar (mode pill, tab pills, weather/sysinfo/battery command pills, datetime, username and hostname) plus a zjhints keybinding-hints bar. Both are themed inline in the `plugins { ... }` block. In `config.kdl.tmpl` every color is a `{{ palette.<name> }}` placeholder that dfutil fills from `palettes/` (see [Theme](#theme)).
+`zellij/layouts/default.kdl` renders a zjtabs tab bar at the top, and a zjtaskbar taskbar (floating panes, session name, clock) and a zjhints bar (mode, keybinding hints) at the bottom. Its zjstatus bar is commented out, so the weather, system info, and notification pills aren't shown. Each plugin is configured in the `plugins { ... }` block. In `config.kdl.tmpl` every color is a `{{ palette.<name> }}` placeholder that dfutil fills from `palettes/` (see [Theme](#theme)).
 
 ### Plugins load from local files
 
@@ -62,10 +62,11 @@ The plugins:
 | Plugin | Source | Notes |
 | --- | --- | --- |
 | `zellij-autolock.wasm` | `fresh2dev/zellij-autolock` | Tagged release |
-| `zjstatus.wasm` | `myah-mitchell/zjstatus` fork | Temporary; the comment above `[tools.zjstatus]` names the upstream pin to restore |
+| `zjstatus.wasm` | `myah-mitchell/zjstatus` fork | Temporary fork; the comment above `[tools.zjstatus]` names the upstream pin to restore. Configured in `config.kdl.tmpl`, but commented out of the layout |
 | `zellij-newtab-plus.wasm` | `AlexZasorin/zellij-newtab-plus` | Tagged release. Installed and granted permissions, but not loaded by `config.kdl.tmpl` or any layout, and no binding uses it |
 | `zjhints.wasm` | `myah-mitchell/zjhints` | Own repo; temporarily tracks the `ea-v0.6.0-*` prerelease builds |
-| `zjtabs.wasm` | `myah-mitchell/zjhints` | Ships in zjhints' releases, on the same `ea-v0.6.0-*` pin. Installed, but not loaded by `config.kdl.tmpl` or any layout yet, and its tool has no `post_install` permission seeding |
+| `zjtabs.wasm` | `myah-mitchell/zjhints` | Tab bar. Ships in zjhints' releases, on the same `ea-v0.6.0-*` pin |
+| `zjtaskbar.wasm` | `myah-mitchell/zjhints` | Taskbar for floating panes. Ships in zjhints' releases, on the same `ea-v0.6.0-*` pin |
 
 zellij itself is also temporarily installed from the `myah-mitchell/zellij` fork (see the `TEMPORARY` comment on `[tools.zellij]`). That fork publishes only a linux-x86_64 asset, so on aarch64 dfutil skips zellij with a note, and `zellij_autostart` in `.zshrc` returns when `zellij` isn't on `PATH`, which leaves a plain shell. Its `pin` is the prefix `fork-ea-v0.46.7-*`, which tracks the fork's `ea-v0.46.7` prerelease builds, because the fork's nightlies are built from plain upstream main without the fork's patches; switch it to `nightly-*` once they include them (see [Pinning a tool](#pinning-a-tool)). zjhints needs that fork at `fork-v0.46.2` or later.
 
@@ -392,7 +393,7 @@ The Neovim config is LazyVim-based. Keep changes idiomatic: reach for an officia
 ### Layout
 
 - File sidebar: Snacks explorer through the official `snacks_explorer` extra (imported in `lua/config/lazy.lua`), on `<leader>e`. `plugins/snacks.lua` sets `picker.sources.explorer.hidden = true`, which this repo needs because nearly everything in it is a dot-directory or dotfile; without it most package folders expand to nothing. `ignored` stays off so gitignored files don't flood the tree. `H` and `I` toggle hidden and ignored at runtime.
-- Status bar: lualine is disabled (`plugins/lualine.lua`, `enabled = false`) with `laststatus=0` in `config/options.lua`, because zjstatus already shows mode, git, clock, and system info. Per-window info comes from `incline.nvim` (`plugins/incline.lua`), a floating top-right label with filetype, line count, size, indent, diagnostics, git-diff counts, and a modified or read-only marker. It leaves out the filename because dropbar's winbar shows it.
+- Status bar: lualine is disabled (`plugins/lualine.lua`, `enabled = false`) with `laststatus=0` in `config/options.lua`, because the Zellij bars already show the mode and the clock. Per-window info comes from `incline.nvim` (`plugins/incline.lua`), a floating top-right label with filetype, line count, size, indent, diagnostics, git-diff counts, and a modified or read-only marker. It leaves out the filename because dropbar's winbar shows it.
 - Location in file: `dropbar.nvim` (`plugins/dropbar.lua`) renders breadcrumbs (`folder > file > Symbol`) in each window's winbar, falling back to treesitter symbols without an LSP. The `ui.treesitter-context` extra pins the enclosing scope (function, class, loop) to the top while scrolling.
 - AI sidebar: `coder/claudecode.nvim` (`plugins/claudecode.lua`, `<leader>a` prefix, toggle `<leader>ac`) speaks the same MCP/WebSocket protocol as the VS Code extension. Claude Code is the only AI integration wanted, so don't add others such as `opencode.nvim`. `claude` is on `$PATH` at `~/.local/bin/claude`, so there's no `terminal_cmd` override.
 - Terminal: the snacks terminal, docked at the bottom on `<c-/>`. `zellij_autostart` in `.zshrc` checks `$NVIM`, so a terminal inside Neovim never starts a nested Zellij session.
@@ -474,7 +475,7 @@ The `ccstatusline` tool installs it from npm, pinned to an exact version and req
 
 `claude/settings.json` registers `claude/scripts/claude-notify.py` as the `Notification` hook with no matcher. Claude Code's documentation doesn't clearly guarantee matcher filtering for `Notification`, so the script filters instead: it checks the hook's `notification_type` against `NOTIFY_TYPES` at the top of the file (`{"idle_prompt", "permission_prompt"}`). Edit that line to change which notifications surface.
 
-Matches go to zjstatus's notification pill through `zellij pipe "zjstatus::notify::<message>"`, zjstatus's own pipe protocol, which `format_center "{notifications}"` already renders. `Notification` hooks have no decision control, so the script always exits 0 and swallows every failure (no `zellij`, not in a session, malformed payload); it can never block or break a session.
+Matches go to zjstatus's notification pill through `zellij pipe "zjstatus::notify::<message>"`, zjstatus's own pipe protocol, which its `format_center "{notifications}"` renders. The default layout has the zjstatus bar commented out, so these messages don't show until it's loaded again. `Notification` hooks have no decision control, so the script always exits 0 and swallows every failure (no `zellij`, not in a session, malformed payload); it can never block or break a session.
 
 ### Resurrecting Claude sessions with Zellij
 
