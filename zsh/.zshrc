@@ -43,7 +43,7 @@ KEYTIMEOUT=1
 [[ -n "${terminfo[kend]}"  ]] && bindkey -M emacs "${terminfo[kend]}"  end-of-line
 # terminfo's khome/kend report the *application cursor-key mode* sequences
 # (^[OH / ^[OF), but zsh's line editor never puts the terminal into that
-# mode. At a bare prompt Alacritty sends the *normal-mode* forms instead
+# mode. At a bare prompt terminals send the *normal-mode* forms instead
 # (^[[H / ^[[F), which the terminfo lookup above misses entirely. Some
 # terminals (rxvt/putty-style) use a third, numbered form (^[[1~ / ^[[4~).
 # Bind all three directly so it works regardless of which one is actually

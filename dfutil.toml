@@ -72,10 +72,6 @@ target = ".config/tealdeer"
 description = "ssh config"
 target = ".ssh"
 
-[packages.alacritty]
-description = "Alacritty config"
-target = ".config/alacritty"
-
 [packages.claude]
 description = "Claude Code settings, hooks, skills, global instructions"
 target = ".claude"
@@ -665,7 +661,7 @@ requires = ["ssh-dirs", "gh"]
 
 # ── WSL2 ─────────────────────────────────────────────────────────────────────
 [tools.windows-setup]
-description = "Alacritty, font, and config link on the Windows side"
+description = "Nerd Font on the Windows side"
 category = "system"
 kind = "script"
 install = "bash scripts/windows-setup.sh"

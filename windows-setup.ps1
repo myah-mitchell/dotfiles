@@ -1,38 +1,13 @@
 <#
 .SYNOPSIS
-    Windows-side setup for dotfiles: installs Alacritty, JetBrainsMono Nerd Font (NF/NFM/NFP),
-    and creates the Alacritty config symlink pointing at the config dfutil deployed in WSL2.
+    Windows-side setup for dotfiles: installs JetBrainsMono Nerd Font (NF/NFM/NFP).
     Called on WSL2 by dfutil through scripts/windows-setup.sh.
-
-.PARAMETER AlacrittyTarget
-    Full Windows path to the alacritty.toml that dfutil rendered.
-    Example: \\wsl.localhost\Ubuntu-22.04\home\user\.local\share\dfutil\rendered\main\alacritty\.config\alacritty\alacritty.toml
 #>
-param(
-    [Parameter(Mandatory)]
-    [string]$AlacrittyTarget
-)
-
 $ErrorActionPreference = 'Continue'
 $ProgressPreference    = 'SilentlyContinue'
 
 function log  { param([string]$m) Write-Host '[dotfiles]' -ForegroundColor Cyan   -NoNewline; Write-Host " $m" }
 function ok   { param([string]$m) Write-Host '[+]'        -ForegroundColor Green  -NoNewline; Write-Host " $m" }
-function warn { param([string]$m) Write-Host '[!]'        -ForegroundColor Yellow -NoNewline; Write-Host " $m" }
-function err  { param([string]$m) Write-Host '[x]'        -ForegroundColor Red    -NoNewline; Write-Host " $m" }
-
-# --- Alacritty -----------------------------------------------------------
-log 'Checking Alacritty...'
-# Get-Command is instant; winget list triggers a slow source refresh on every call
-$alacrittyCmd = Get-Command alacritty -ErrorAction SilentlyContinue
-if ($alacrittyCmd) {
-    ok "Alacritty already installed at $($alacrittyCmd.Source)"
-} else {
-    log 'Installing Alacritty via winget...'
-    winget install --id Alacritty.Alacritty --silent --accept-package-agreements --accept-source-agreements 2>&1 |
-        Where-Object { $_ -notmatch '^\s*$' }
-    ok 'Alacritty installed'
-}
 
 # --- JetBrainsMono Nerd Font (NF / NFM / NFP, no NL variants) ----------
 log 'Checking JetBrainsMono Nerd Font...'
@@ -59,38 +34,4 @@ if ($existing) {
         $count++
     }
     ok "JetBrainsMono Nerd Font installed ($count files)"
-}
-
-# --- Alacritty config ----------------------------------------------------
-log 'Checking Alacritty config...'
-$link = "$env:APPDATA\alacritty\alacritty.toml"
-New-Item -ItemType Directory -Force "$env:APPDATA\alacritty" | Out-Null
-$needsInstall = $true
-if (Test-Path $link) {
-    $item = Get-Item $link -Force
-    if ($item.LinkType -eq 'SymbolicLink' -and $item.Target -eq $AlacrittyTarget) {
-        ok 'Alacritty config symlink already up to date'
-        $needsInstall = $false
-    } elseif ($item.LinkType -eq 'SymbolicLink') {
-        warn "Alacritty config symlink points to wrong target - updating"
-        Remove-Item $link -Force
-    } else {
-        log 'Alacritty config is a plain file - updating from source'
-    }
-}
-
-if ($needsInstall) {
-    try {
-        New-Item -ItemType SymbolicLink -Path $link -Target $AlacrittyTarget -ErrorAction Stop | Out-Null
-        ok 'Alacritty config symlink created'
-    } catch {
-        warn 'Symlink requires Developer Mode -- copying file instead'
-        try {
-            Copy-Item $AlacrittyTarget $link -Force -ErrorAction Stop
-            ok 'Alacritty config copied'
-        } catch {
-            err "Could not install Alacritty config: $($_.Exception.Message)"
-            Write-Host "    Manual: Copy-Item '$AlacrittyTarget' '$link'"
-        }
-    }
 }

@@ -57,7 +57,7 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- WSL2 clipboard: OSC52 passthrough via Alacritty
+-- WSL2 clipboard: copy and paste through the Windows clipboard
 if vim.fn.has("wsl") == 1 then
   -- Neovim's clipboard exec isn't shell-expanded, so a literal "~" or "$HOME"
   -- in the command string wouldn't resolve. This is Lua, evaluated by nvim on
