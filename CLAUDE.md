@@ -69,6 +69,15 @@ The plugins:
 
 zellij itself is also temporarily installed from the `myah-mitchell/zellij` fork (see the `TEMPORARY` comment on `[tools.zellij]`). That fork publishes only a linux-x86_64 asset, so on aarch64 dfutil skips zellij with a note, and `zellij_autostart` in `.zshrc` returns when `zellij` isn't on `PATH`, which leaves a plain shell. Its `pin` is the prefix `fork-ea-v0.46.7-*`, which tracks the fork's `ea-v0.46.7` prerelease builds, because the fork's nightlies are built from plain upstream main without the fork's patches; switch it to `nightly-*` once they include them (see [Pinning a tool](#pinning-a-tool)). zjhints needs that fork at `fork-v0.46.2` or later.
 
+### The Zellij terminal
+
+`zellij terminal` opens Zellij in its own window, with no other terminal emulator. Only the glibc build can do that: the static musl build that `[tools.zellij]` installs has the subcommand but exits with an error. `[tools.zellij-terminal]` installs the glibc build of the same fork, which is also the full multiplexer, and needs glibc 2.39 or later.
+
+- Both tools link `~/.local/bin/zellij`, so a host selects one. With both selected, whichever installs second fails, because dfutil won't replace another tool's link. dfutil has no way to declare two tools as alternatives, so no preset lists `zellij-terminal`; the host swaps them in `host.toml` (the [README](README.md#zellij-in-its-own-window) has the commands).
+- The two tools share a `repo` and `pin`. Change them together.
+- The pinned release must have a `linux-gnu` archive. The fork's `builds.toml`, on its `fork-tooling` branch, lists the targets of each build series.
+- `post_install` runs Zellij's own `setup --install-desktop-entry`, which writes a launcher for `~/.local/bin/zellij` and its icons. dfutil doesn't track those files, so uninstalling the tool leaves them. A launcher that already exists is left alone.
+
 ### Plugin permission pre-seeding
 
 Each plugin's `request_permission()` needs a one-time interactive approval, shown in the plugin's own pane. zjstatus and zellij-autolock live in unfocused, size-1, borderless panes, so that prompt is easy never to see, and the plugin then sits inert with no error. Each plugin's `post_install` in `dfutil.toml` runs `scripts/zellij-seed-permissions.sh` with the plugin's scope list, which pre-writes the grants to `~/.cache/zellij/permissions.kdl` without touching grants for other plugins. If a plugin bump starts requesting new permission scopes, update that list: the next run adds any scope missing from that plugin's existing block and keeps scopes approved by hand.
