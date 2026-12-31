@@ -24,7 +24,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | Terminal | Any terminal emulator, or Zellij's own window with the `zellij-terminal` tool |
 | Shell | [zsh](https://www.zsh.org/) |
 | Prompt | [Starship](https://starship.rs/) |
-| Multiplexer | [Zellij](https://zellij.dev/), with zjstatus and zjhints status bars |
+| Multiplexer | [Zellij](https://zellij.dev/), with zjtabs, zjtaskbar, and zjhints bars |
 | Editor | [Neovim](https://neovim.io/) (LazyVim) |
 | Theme | [Catppuccin Mocha](https://catppuccin.com/) |
 | Font | JetBrainsMono Nerd Font, or another you pick with `dfutil font set <name>` |
@@ -293,7 +293,7 @@ Zellij's other modes keep their default keys, such as `Ctrl+p` for panes, `Ctrl+
 
 In scroll and search mode, `y` or `Ctrl+C` copies the selection and stays in the mode.
 
-The bottom bars show the mode, tabs, weather, system load, battery, and the time (zjstatus), and keybinding hints for the current mode (zjhints).
+The top bar shows the tabs (zjtabs). The bottom bars show the floating panes, session name, and time (zjtaskbar), and the mode with its keybinding hints (zjhints).
 
 ### Unified pane and split navigation
 

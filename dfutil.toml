@@ -516,15 +516,26 @@ assets.any = "zjhints.wasm"
 links = { "share/zellij/plugins/zjhints.wasm" = "zjhints.wasm" }
 post_install = "sh scripts/zellij-seed-permissions.sh zjhints.wasm ReadApplicationState MessageAndLaunchOtherPlugins RunActionsAsUser ChangeApplicationState OpenTerminalsOrPlugins"
 
-# Ships in zjhints' releases. Installed but not loaded by any layout yet, so it
-# has no permission seeding either.
+# Ships in zjhints' releases.
 [tools.zjtabs]
-description = "Zellij tab bar (not loaded yet)"
+description = "Zellij tab bar"
 category = "zellij"
 repo = "myah-mitchell/zjhints"
 pin = "ea-v0.6.0-*"
 assets.any = "zjtabs.wasm"
 links = { "share/zellij/plugins/zjtabs.wasm" = "zjtabs.wasm" }
+post_install = "sh scripts/zellij-seed-permissions.sh zjtabs.wasm ReadApplicationState ChangeApplicationState MessageAndLaunchOtherPlugins RunActionsAsUser OpenTerminalsOrPlugins"
+
+# Ships in zjhints' releases. RunCommands is for the tray's clock, which runs
+# `date` to find the time zone.
+[tools.zjtaskbar]
+description = "Zellij floating-pane taskbar"
+category = "zellij"
+repo = "myah-mitchell/zjhints"
+pin = "ea-v0.6.0-*"
+assets.any = "zjtaskbar.wasm"
+links = { "share/zellij/plugins/zjtaskbar.wasm" = "zjtaskbar.wasm" }
+post_install = "sh scripts/zellij-seed-permissions.sh zjtaskbar.wasm ReadApplicationState ChangeApplicationState MessageAndLaunchOtherPlugins RunActionsAsUser OpenTerminalsOrPlugins RunCommands"
 
 # ── zsh plugins ──────────────────────────────────────────────────────────────
 # These repos publish tags but no GitHub Releases, so each is a script tool
@@ -816,6 +827,7 @@ tools = [
   "zellij-newtab-plus",
   "zjhints",
   "zjtabs",
+  "zjtaskbar",
 ]
 packages = ["zellij"]
 

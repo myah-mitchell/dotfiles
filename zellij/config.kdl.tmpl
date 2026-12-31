@@ -234,6 +234,15 @@ plugins {
         command_host_interval    "0"
         command_host_rendermode  "static"
     }
+    zjtabs location="file:~/.local/share/zellij/plugins/zjtabs.wasm" {
+        color_theme "catppuccin-mocha"
+        format_theme "pills"
+    }
+    zjtaskbar location="file:~/.local/share/zellij/plugins/zjtaskbar.wasm" {
+        color_theme "catppuccin-mocha"
+        format_theme "pills"
+        tray "session clock"
+    }
     zjhints location="file:{{ prefix }}/share/zellij/plugins/zjhints.wasm" {
 
         // Hard cap on the width of the hint line, in columns
