@@ -24,6 +24,8 @@ Host *
     AddKeysToAgent yes
 
     # Default key (ed25519 preferred)
+    IdentityFile ~/.ssh/id_ed25519_sk_yubikey_38883905
+    IdentityFile ~/.ssh/id_ed25519_sk_yubikey_43433430
     IdentityFile ~/.ssh/id_ed25519
     IdentityFile ~/.ssh/id_rsa
 
@@ -50,3 +52,4 @@ Host github.com
     User     git
     IdentityFile ~/.ssh/id_ed25519
     ControlMaster no   # GitHub doesn't support multiplexing
+
