@@ -83,6 +83,26 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 
 Use `full` on a Neovim workstation, `claude` on a machine that only needs Claude Code, and `base` alone on servers. Add `zsh`, `zellij`, and `nvim` to either of the last two where you want them. Change a host's presets with `dfutil preset select <name>` or `dfutil preset deselect <name>`, then run `dfutil apply`.
 
+### Zellij in its own window
+
+The `zellij` preset installs a build that runs inside another terminal, such as Alacritty. The `zellij-terminal` tool replaces it with a build that also opens its own window, using the same config and plugins. It needs x86_64 Linux with a desktop, glibc 2.39 or later (Ubuntu 24.04, Debian 13), and dfutil 0.1.1 or later.
+
+Remove any launcher the current build made, since the new build doesn't overwrite one, then install the tool. It takes the place of the `zellij` tool:
+
+```bash
+ZELLIJ_DESKTOP_INTEGRATION=on zellij setup --uninstall-desktop-entry
+dfutil install zellij-terminal
+```
+
+Then quit any running Zellij sessions, which are still on the old build. Open **Zellij** from the application menu, or run `zellij terminal`.
+
+To go back, remove the launcher and uninstall the tool, which reinstalls the `zellij` tool:
+
+```bash
+ZELLIJ_DESKTOP_INTEGRATION=on zellij setup --uninstall-desktop-entry
+dfutil uninstall zellij-terminal
+```
+
 ## Keeping a machine up to date
 
 | Command | Does |
