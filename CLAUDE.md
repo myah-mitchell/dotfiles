@@ -18,6 +18,7 @@ This file is for Claude Code sessions working in this dotfiles repo. It records 
 - [Claude Code integration](#claude-code-integration)
 - [Theme](#theme)
 - [Kanata](#kanata)
+- [Nix](#nix)
 - [Plugin risk notes](#plugin-risk-notes)
 - [Pinned-version checks](#pinned-version-checks)
 - [Keeping private strings out of the repo](#keeping-private-strings-out-of-the-repo)
@@ -160,7 +161,7 @@ dfutil's `nushell` preset makes `nu` available to launch by hand. zsh stays the 
 
 The package sets `target = ".config/nushell"`, where Nu looks for its config, and holds `env.nu`, `config.nu`, and `autoload/aliases.nu` at its top level.
 
-`env.nu` mirrors the variables in `zsh/.zshenv` (PATH, XDG dirs, editor, diff, ripgrep, bat, eza, fzf, zellij, starship, pager, locale, color), minus three things zsh owns: the ssh-agent bootstrap (any `nu` launched from zsh inherits `SSH_AUTH_SOCK`), WSL clipboard handling (done by `clip-clean.py` at the Zellij and Neovim layer; see [Clipboard](#clipboard)), and the gh login for Claude sessions (Claude Code never runs its commands through Nu; see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). Keep the two in sync when either changes.
+`env.nu` mirrors the variables in `zsh/.zshenv` (PATH with its Nix profile entries, XDG dirs, editor, diff, ripgrep, bat, eza, fzf, zellij, starship, pager, locale, color), minus four things zsh owns: sourcing Nix's profile script (see [Nix](#nix)), the ssh-agent bootstrap (any `nu` launched from zsh inherits `SSH_AUTH_SOCK`), WSL clipboard handling (done by `clip-clean.py` at the Zellij and Neovim layer; see [Clipboard](#clipboard)), and the gh login for Claude sessions (Claude Code never runs its commands through Nu; see [Git identity for Claude sessions](#git-identity-for-claude-sessions)). Keep the two in sync when either changes.
 
 `autoload/aliases.nu` mirrors the [alias priority chain](#alias-priority-chain), including `ls` to `eza`. `l` uses the same `eza -alg --header --sort=modified` as zsh rather than Nu's `ls -t`, which means "list in parallel", not "sort by time".
 
@@ -204,6 +205,7 @@ Linux only for now, x86_64 and aarch64, WSL2 included. dfutil's config accepts `
 | `arch` | The `pacman` package, for `~/.config/pacman/makepkg.conf` |
 | `machine-git` | The `gh` and `machine-signing-key` tools and the `machine-git` package (see [Git identity for Claude sessions](#git-identity-for-claude-sessions)) |
 | `kanata` | The `kanata`, `kanata-tray`, and `kanata-studio` tools, which bring the packages of the same names (see [Kanata](#kanata)) |
+| `nix` | The `nix` package, for `~/.config/nix/nix.conf` (see [Nix](#nix)) |
 | `cargo` | `build = "source"` and `cargo-clean-all` with its weekly timer (see [The cargo preset](#the-cargo-preset)) |
 
 `full` lists `windows-setup` directly instead of extending `windows`, since the tool's `when = { wsl = true }` makes it a no-op elsewhere. `windows` is opt-in because a WSL box isn't necessarily used through a Windows terminal at all (a dev container, a CI runner, a headless instance reached over SSH), and those have no business running PowerShell.
@@ -337,7 +339,7 @@ Don't add these.
 | A `top` replacement | `btm` (bottom) is a standalone addition, not a `top` alias |
 | A `sed` replacement | `sd` is a standalone tool, not a `sed` alias; the syntax differs enough to break scripts |
 | A `ping` replacement | `gping` is an additional visual tool and doesn't replace `ping` |
-| System package installs | Everything goes into `~/.local/`, because dfutil installs nothing system-wide in user scope. zsh, git, and mosh come from the system package manager: `mosh` has no release binaries, zsh has no prebuilt cross-platform binary, and git needs to be 2.35 or later for the `zdiff3` merge style. `bash/.bashrc` falls back to bash when zsh is missing. |
+| System package installs | Everything goes into `~/.local/`, because dfutil installs nothing system-wide in user scope. zsh, git, mosh, and Nix come from the system package manager or their own installer: Nix needs a root-owned `/nix` and a daemon (see [Nix](#nix)), `mosh` has no release binaries, zsh has no prebuilt cross-platform binary, and git needs to be 2.35 or later for the `zdiff3` merge style. `bash/.bashrc` falls back to bash when zsh is missing. |
 
 ## Diff tools: difftastic, delta, diffnav
 
@@ -618,6 +620,19 @@ kanata --check --cfg kanata/kanata.kbd
 - Studio edits a key only when `defsrc` lists it, and adds a key to `defsrc` and to every layer the first time it's bound. It can't take one out again; do that in a text editor.
 
 The layout file follows the format in Studio's README. Its first row isn't a physical row: it shows what F2 to F12 and Del send with `Fn` held, each above its key. The position above F1 is a passive `fn` marker, because that key toggles the keyboard backlight and kanata has no name for it. The `kanata-studio` package sets no `target`, because its files go to `~/.config` and `~/.local/share`.
+
+## Nix
+
+The opt-in `nix` preset is config only. It selects the `nix` package, which links `nix/nix.conf` to `~/.config/nix/nix.conf` and turns on the `nix-command` and `flakes` experimental features. No tool installs Nix: it needs a root-owned `/nix` and a system daemon, and dfutil installs nothing system-wide (see [Deliberate omissions](#deliberate-omissions)). The README lists the install commands as a one-time procedure.
+
+The shell side lives in `zsh/.zshenv`, in the `zsh` package, so it's there with or without the preset and does nothing on a host without Nix.
+
+- `.zshenv` sources Nix's `nix-daemon.sh` profile script from the first of two paths that exists: `/nix/var/nix/profiles/default/etc/profile.d/`, where the official installer puts it, and `/etc/profile.d/`, where Arch's package does. The installers hook only the system's login and interactive startup files, so a zsh script or `ssh host cmd` would otherwise miss `NIX_PROFILES` and `NIX_SSL_CERT_FILE`. The script guards itself with `__ETC_PROFILE_NIX_SOURCED`, so a shell that inherited the variable skips it.
+- The `path` array lists `~/.nix-profile/bin` and `/nix/var/nix/profiles/default/bin` after `~/.local/bin` and before `/usr/bin`. The profile script prepends the same two directories, but only when it runs, which would put them first in some shells and last in others. Listing them fixes the order: dfutil's tools, then Nix profiles, then the system.
+- `nushell/env.nu` lists the same two directories and doesn't source the script, since any `nu` launched from zsh inherits its variables.
+- `nix.conf` doesn't set `use-xdg-base-directories`. With it, the profile moves to `~/.local/state/nix/profile`, and the `path` entries in both files would need to follow.
+
+`/etc/nix/nix.conf` belongs to whatever installed Nix and holds the daemon-only settings, such as `trusted-users`. The user file can't set those.
 
 ## Plugin risk notes
 

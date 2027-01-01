@@ -77,6 +77,7 @@ Personal dotfiles and the tools they configure: zsh, Zellij, Neovim (LazyVim), a
 | `full` | `claude`, `zellij`, `nvim`, and `windows`, plus PowerShell and Neovim's heavier language servers (about 460MB) |
 | `nushell` | Nushell as an optional second shell, with its config. zsh stays the login shell |
 | `arch` | On Arch Linux: makepkg settings that stop AUR builds from making separate `-debug` packages |
+| `nix` | For a host that has the [Nix](https://nixos.org) package manager: user settings that turn on flakes and the `nix` command. It doesn't install Nix; see [Nix](#nix) |
 | `machine-git` | The GitHub CLI and git settings for Claude Code sessions on this machine: Claude's commits are signed with a key made for the machine, and pushes use a GitHub token limited to chosen repos. Your own git is unchanged |
 | `kanata` | On an x86_64 laptop: [kanata](https://github.com/jtroo/kanata) with a keymap for the built-in keyboard, a tray icon that starts it at login, and the [Kanata Studio](https://github.com/helldio/kanata-studio) keymap editor. Needs the system setup in [Remapping a laptop keyboard](#remapping-a-laptop-keyboard) |
 | `cargo` | Builds Rust tools from source instead of downloading them, and adds a weekly timer that cleans stale `target/` directories |
@@ -102,6 +103,40 @@ To go back, remove the launcher and uninstall the tool, which reinstalls the `ze
 ZELLIJ_DESKTOP_INTEGRATION=on zellij setup --uninstall-desktop-entry
 dfutil uninstall zellij-terminal
 ```
+
+### Nix
+
+The `nix` preset links `~/.config/nix/nix.conf`, which turns on flakes and the `nix` command. It doesn't install Nix, because Nix needs a root-owned `/nix` and a system daemon, and dfutil makes no system-wide changes.
+
+1. Install Nix. On Arch Linux, use the system package and start its daemon:
+
+   ```bash
+   sudo pacman -S nix
+   sudo systemctl enable --now nix-daemon.socket
+   ```
+
+   On another distribution, run the official multi-user installer:
+
+   ```bash
+   sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --daemon
+   ```
+
+2. Select the preset and apply it:
+
+   ```bash
+   dfutil preset select nix
+   dfutil apply
+   ```
+
+3. Open a new terminal and run a package to check the setup:
+
+   ```bash
+   nix run nixpkgs#hello
+   ```
+
+   It prints `Hello, world!`.
+
+zsh puts a package installed with `nix profile` ahead of the system's copy on `PATH`, and behind the tools dfutil installs.
 
 ## Keeping a machine up to date
 
