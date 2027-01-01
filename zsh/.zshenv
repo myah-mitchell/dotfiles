@@ -1,12 +1,27 @@
 # .zshenv: environment variables only, sourced on every zsh invocation
 # (interactive, scripts, non-interactive) before .zshrc.
 
+# ── Nix ──────────────────────────────────────────────────────────────────────
+# Nix's installer hooks the system's login and interactive startup files, which
+# a zsh script or `ssh host cmd` never reads. The script sets NIX_PROFILES and
+# NIX_SSL_CERT_FILE, and returns at once where a parent shell already ran it.
+# It comes before PATH is set, so the order below holds either way.
+for _nix_profile in /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh /etc/profile.d/nix-daemon.sh; do
+  [[ -r $_nix_profile ]] && { source $_nix_profile; break }
+done
+unset _nix_profile
+
 # ── PATH ─────────────────────────────────────────────────────────────────────
+# Nix's profiles sit ahead of the system directories, so a package installed
+# with `nix profile` wins over the system's copy, and behind ~/.local/bin, so
+# dfutil's tools win over both.
 typeset -U path
 path=(
   "$HOME/.local/bin"
   "$HOME/.cargo/bin"
   "$HOME/go/bin"
+  "$HOME/.nix-profile/bin"
+  /nix/var/nix/profiles/default/bin
   /usr/local/bin
   /usr/bin
   /bin

@@ -96,6 +96,10 @@ target = ".config/pacman"
 description = "Git settings Claude sessions load: signing key and scoped token"
 target = ".config/git"
 
+[packages.nix]
+description = "Nix user settings: the nix command and flakes"
+target = ".config/nix"
+
 [packages.kanata]
 description = "Kanata keymap for the built-in laptop keyboard"
 target = ".config/kanata"
@@ -859,6 +863,12 @@ shells = ["nushell"]
 [presets.arch]
 description = "Arch Linux hosts: makepkg settings"
 packages = ["pacman"]
+
+# Config only. Nix needs a root-owned /nix and a daemon, so install it with the
+# system package manager or the upstream installer (see the README).
+[presets.nix]
+description = "Nix user settings, for a host that already has Nix"
+packages = ["nix"]
 
 [presets.machine-git]
 description = "Claude signs with a per-machine key and pushes with a scoped token"
