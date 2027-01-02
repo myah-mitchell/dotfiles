@@ -235,11 +235,37 @@ plugins {
         command_host_rendermode  "static"
     }
     zjtabs location="file:~/.local/share/zellij/plugins/zjtabs.wasm" {
-        color_theme "catppuccin-mocha"
+        // Catppuccin colors, rendered from the active dfutil palette. The
+        // built-in color themes only cover Mocha and Latte.
+        color_theme "custom"
+        color_bg        "{{ palette.base }}"
+        color_fg        "{{ palette.text }}"
+        color_surface   "{{ palette.surface0 }}"
+        color_muted     "{{ palette.overlay0 }}"
+        color_accent    "{{ palette.mauve }}"
+        color_red       "{{ palette.red }}"
+        color_green     "{{ palette.green }}"
+        color_yellow    "{{ palette.yellow }}"
+        color_blue      "{{ palette.blue }}"
+        color_magenta   "{{ palette.pink }}"
+        color_cyan      "{{ palette.teal }}"
         format_theme "pills"
     }
     zjtaskbar location="file:~/.local/share/zellij/plugins/zjtaskbar.wasm" {
-        color_theme "catppuccin-mocha"
+        // Catppuccin colors, rendered from the active dfutil palette. The
+        // built-in color themes only cover Mocha and Latte.
+        color_theme "custom"
+        color_bg        "{{ palette.base }}"
+        color_fg        "{{ palette.text }}"
+        color_surface   "{{ palette.surface0 }}"
+        color_muted     "{{ palette.overlay0 }}"
+        color_accent    "{{ palette.mauve }}"
+        color_red       "{{ palette.red }}"
+        color_green     "{{ palette.green }}"
+        color_yellow    "{{ palette.yellow }}"
+        color_blue      "{{ palette.blue }}"
+        color_magenta   "{{ palette.pink }}"
+        color_cyan      "{{ palette.teal }}"
         format_theme "pills"
         tray "session clock"
     }

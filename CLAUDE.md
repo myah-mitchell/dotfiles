@@ -539,7 +539,7 @@ Catppuccin Mocha everywhere. Two files render from `palettes/` (see [Templates a
 | `starship/starship.toml.tmpl` | The full palette, rendered into `[palettes.catppuccin]` at the bottom |
 | `ripgrep/ripgreprc` | Match and line highlight colors |
 | `zsh/.zshenv` | The `FZF_DEFAULT_OPTS` colors |
-| `zellij/config.kdl.tmpl` | zjstatus and zjhints colors, and the Zellij terminal's sixteen ANSI colors, inline |
+| `zellij/config.kdl.tmpl` | zjstatus, zjtabs, zjtaskbar, and zjhints colors, and the Zellij terminal's sixteen ANSI colors, inline |
 | `zellij/themes/catppuccin_mm.kdl` | The Zellij UI theme, a locally tweaked variant referenced as `theme "catppuccin_mm"` |
 | `~/.config/zsh/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh` | Downloaded by the `catppuccin-themes` tool from `catppuccin/zsh-syntax-highlighting`; not committed |
 | `~/.config/bat/themes/Catppuccin Mocha.tmTheme` | Downloaded by the same tool from `catppuccin/bat`; not committed |

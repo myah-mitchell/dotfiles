@@ -134,9 +134,10 @@ init.zsh = "starship init zsh"
 init.bash = "starship init bash"
 init.nushell = "starship init nu"
 
-# TEMPORARY: the myah-mitchell fork. The prefix pin tracks the fork's
-# ea-v0.46.7 prerelease builds. Revert to upstream by changing repo and
-# dropping the pin, and add back
+# TEMPORARY: the myah-mitchell fork. The prefix pin tracks the fork's EA
+# prerelease builds (fork-ea-v<zellij version>-<yymmdd>), whatever version
+# upstream is on; `fork-v*` tracks its stable releases instead. Revert to
+# upstream by changing repo and dropping the pin, and add back
 # assets.linux-aarch64 = "zellij-aarch64-unknown-linux-musl.tar.gz". The fork
 # publishes only x86_64, so dfutil skips zellij on aarch64 with a note, and
 # .zshrc starts a plain shell there.
@@ -146,7 +147,7 @@ category = "zellij"
 packages = ["zellij"]
 repo = "myah-mitchell/zellij"
 crate = "zellij"
-pin = "fork-ea-v0.46.7-*"
+pin = "fork-ea-v*"
 assets.linux-x86_64 = "zellij-x86_64-unknown-linux-musl.tar.gz"
 
 # The same fork built against glibc, which can also open Zellij's own window
@@ -162,7 +163,7 @@ description = "Zellij with its own terminal window"
 category = "zellij"
 packages = ["zellij"]
 repo = "myah-mitchell/zellij"
-pin = "fork-ea-v0.46.7-*"
+pin = "fork-ea-v*"
 assets.linux-x86_64 = "zellij-x86_64-unknown-linux-gnu.tar.gz"
 bins = ["zellij"]
 replaces = ["zellij"]
